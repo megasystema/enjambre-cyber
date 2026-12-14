@@ -5,6 +5,7 @@ Use preset scripts + LLM intelligent generation of config parameters
 """
 
 import os
+import re
 import json
 import shutil
 from typing import Dict, Any, List, Optional
@@ -142,6 +143,8 @@ class SimulationManager:
     
     def _get_simulation_dir(self, simulation_id: str) -> str:
         """Get simulation data directory"""
+        if not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", str(simulation_id)):
+            raise ValueError(f"Invalid simulation id: {simulation_id!r}")
         sim_dir = os.path.join(self.SIMULATION_DATA_DIR, simulation_id)
         os.makedirs(sim_dir, exist_ok=True)
         return sim_dir

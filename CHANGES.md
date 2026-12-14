@@ -196,3 +196,7 @@ Working name: Cyber Swarm (the final name is still to be chosen). Plan: [docs/CY
   no false findings (`sample-review.md`). The AI reviewers alone (gpt-4o-mini) find 5 of 9; the rule pass
   alone finds 9 of 9, but its rules were written with this sample in view. On this project's own backend the
   rule pass reports nothing after tuning.
+- Fixed in the original code (found while testing the review): project, simulation and report ids sent in the
+  URL, query or JSON body were joined into folder paths unchecked, so an id containing "../" could read, create
+  or delete folders outside the data folder (the backend listens on every interface by default). Every id is
+  now checked before a view runs (letters, digits, "_" and "-" only), and the three folder helpers check again.

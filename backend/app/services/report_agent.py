@@ -1917,6 +1917,8 @@ class ReportManager:
     @classmethod
     def _get_report_folder(cls, report_id: str) -> str:
         """getreportfolderpath"""
+        if not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", str(report_id)):
+            raise ValueError(f"Invalid report id: {report_id!r}")
         return os.path.join(cls.REPORTS_DIR, report_id)
     
     @classmethod

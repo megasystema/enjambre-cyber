@@ -68,6 +68,25 @@ def create_app(config_class=Config):
         if request.content_type and 'json' in request.content_type:
             logger.debug(f"Request body: {request.get_json(silent=True)}")
 
+    # Ids become folder names (projects, simulations, reports, tasks). Refuse any id that could step out of its
+    # folder ("../", slashes, drive letters) before a view runs.
+    import re as _re
+    safe_id = _re.compile(r"[A-Za-z0-9_-]{1,80}")
+
+    def _bad_id(params):
+        for key, value in (params or {}).items():
+            if (key == "id" or key.endswith("_id")) and value not in (None, "") and \
+                    not (isinstance(value, str) and safe_id.fullmatch(value)) and not isinstance(value, int):
+                return key
+        return None
+
+    @app.before_request
+    def reject_unsafe_ids():
+        body = request.get_json(silent=True) if request.is_json else None
+        bad = _bad_id(request.view_args) or _bad_id(request.args) or (_bad_id(body) if isinstance(body, dict) else None)
+        if bad:
+            return {"success": False, "error": f"Invalid {bad}: use only letters, digits, '_' and '-'"}, 400
+
     @app.after_request
     def log_response(response):
         logger = get_logger('mirofish.request')

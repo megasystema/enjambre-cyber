@@ -4,6 +4,7 @@ Persists project state on server to avoid frontend passing large data between in
 """
 
 import os
+import re
 import json
 import uuid
 import shutil
@@ -115,6 +116,8 @@ class ProjectManager:
     @classmethod
     def _get_project_dir(cls, project_id: str) -> str:
         """Get project directory path"""
+        if not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", str(project_id)):
+            raise ValueError(f"Invalid project id: {project_id!r}")
         return os.path.join(cls.PROJECTS_DIR, project_id)
 
     @classmethod
