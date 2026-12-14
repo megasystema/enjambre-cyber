@@ -70,56 +70,72 @@ pasada de reglas los 9. **No publique la tienda web de muestra en internet.**
 
 ## Instalación
 
-Probado en Windows 11. Necesita:
-
-- Python 3.11 o más reciente, con [uv](https://docs.astral.sh/uv/) (`pip install uv`)
-- Node.js 18 o más reciente
-- Neo4j 5 (basta la edición Community): con Docker o instalado localmente
-- Una clave de API de un modelo compatible con OpenAI. Lo probamos con OpenAI `gpt-4o-mini`. Un modelo local con
-  Ollama funciona para los modos originales; los modos de ciberseguridad no se probaron con él.
+Solo necesita **Node.js 18+** y **una clave de API** de un proveedor de IA (probamos con OpenAI
+`gpt-4o-mini`; sirve cualquier servicio compatible con OpenAI). Ningún otro registro, sin Docker, sin
+instalar Java a mano. Python se instala solo. Probado en Windows 11; los scripts también funcionan en
+macOS y Linux.
 
 ```bash
 git clone https://github.com/OWNER/enjambre-cyber.git
 cd enjambre-cyber
-npm run setup:all
-cp .env.example .env        # luego ponga su clave: vea abajo
+npm run setup:all     # instala todo (también uv y Python si faltan); se puede repetir sin problema
+npm run init          # pregunta su proveedor y su clave (no se ve al escribir) y crea .env
+npm run dev           # luego abre http://localhost:3000   (detener: Ctrl+C o npm run stop)
 ```
 
-Inicie Neo4j, por ejemplo con Docker:
+Pulse **Cargar la empresa de ejemplo**: funciona enseguida, sin Neo4j.
+
+**¿Algo falla?** Ejecute `npm run doctor`. Revisa Node, Python, los paquetes, su clave (gratis: solo le pide
+a su proveedor la lista de modelos), el nombre del modelo, Neo4j y los puertos, y da una solución para cada
+problema, en español o inglés. La página de inicio muestra la misma revisión. Nunca muestra su clave, así que
+puede pegar su salida en un issue.
+
+### Neo4j (solo para sus propios documentos)
+
+La empresa de ejemplo y los cuatro modos funcionan sin Neo4j. Para crear un grafo con **sus documentos**:
 
 ```bash
-docker run -d --name enjambre-neo4j -p 7474:7474 -p 7687:7687 -e NEO4J_AUTH=neo4j/mirofish neo4j:5.18-community
+npm run neo4j:install   # descarga Neo4j Community + Java 21 en tools/ (unos 360 MB) y lo configura
+npm run dev             # ahora también inicia Neo4j
 ```
 
-(O ponga `NEO4J_HOME` en `.env` y `npm run dev` iniciará una instalación local de Neo4j.)
-
-Después inicie todo con un solo comando y abra http://localhost:3000:
-
-```bash
-npm run dev       # npm run stop para detenerlo
-```
+No se instala nada en el sistema ni hacen falta permisos de administrador. ¿Prefiere Docker?
+`docker compose up --build` inicia la app y Neo4j juntos (ponga su clave en `.env` antes).
 
 ### Configuración (`.env`)
 
+`npm run init` lo crea por usted. A mano, copie `.env.example` a `.env`:
+
 ```ini
-LLM_API_KEY=su-clave            # nunca suba este archivo al repositorio
+LLM_API_KEY=su-clave            # la única clave que necesita; nunca subas este archivo
 LLM_BASE_URL=https://api.openai.com/v1
 LLM_MODEL_NAME=gpt-4o-mini
 
-EMBEDDING_PROVIDER=openai
+EMBEDDING_PROVIDER=openai       # usa la misma clave
 EMBEDDING_MODEL=text-embedding-3-small
 EMBEDDING_BASE_URL=https://api.openai.com/v1
 EMBEDDING_DIMENSIONS=768
 
 NEO4J_URI=bolt://localhost:7687
 NEO4J_USER=neo4j
-NEO4J_PASSWORD=mirofish         # cámbiela si otras computadoras pueden llegar a Neo4j
+NEO4J_PASSWORD=mirofish
 
 # Revisión de código: carpetas que puede leer, separadas por ";" (por defecto: solo la carpeta examples)
 # CYBER_REVIEW_ROOTS=D:\code\mi-app
 ```
 
-`.env.example` explica cada opción, incluida la de Ollama local.
+Otros proveedores que funcionan: DeepSeek (`https://api.deepseek.com/v1`, `deepseek-chat`), OpenRouter, Groq,
+Together, LM Studio y Ollama en su propia computadora (gratis, necesita buena GPU; los modos de ciberseguridad
+solo se probaron con OpenAI). `.env.example` lista todos los ajustes.
+
+| Problema | Qué ves | Solución |
+|---|---|---|
+| Sin clave, o el texto de ejemplo | inicio: "Clave de IA" en rojo | `npm run init` |
+| Clave rechazada | "El proveedor de IA rechazó la clave" | cree otra clave, `npm run init` |
+| Sin saldo | "La cuenta de IA se quedó sin saldo" | agregue saldo; las corridas con reglas siguen gratis |
+| Modelo incorrecto | "Tu proveedor no tiene ese modelo de IA" | cambie `LLM_MODEL_NAME` |
+| Neo4j apagado | solo un aviso | `npm run neo4j:install` y luego `npm run dev` |
+| Backend apagado | "El backend no está en marcha" | `npm run dev` |
 
 ### Costos
 
@@ -158,6 +174,8 @@ Vienen incorporadas, y no se aceptarán cambios que las quiten:
    de la simulación.
 
 Use Enjambre solo con organizaciones y código de los que usted es responsable o que tiene permiso de evaluar.
+¿Encontró un problema de seguridad en Enjambre? Vea [SECURITY.md](./SECURITY.md). ¿Quiere ayudar? Vea
+[CONTRIBUTING.md](./CONTRIBUTING.md).
 
 ## Límites
 

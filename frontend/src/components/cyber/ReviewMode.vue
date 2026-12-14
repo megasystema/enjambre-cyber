@@ -10,7 +10,7 @@
         <button class="cy-btn" :disabled="busy || !path" @click="go()">{{ busy ? t('loading') : t('runReview') }}</button>
       </div>
       <div v-if="roots.length" class="muted">{{ t('allowedRoots') }}: <span class="mono">{{ roots.join(' ; ') }}</span></div>
-      <div v-if="error" class="cy-err">{{ error }}</div>
+      <ErrorBox :msg="error" />
     </div>
     <div v-if="markdown" class="cy-card" style="margin-top:12px"><MarkdownReport :markdown="markdown" /></div>
   </div>

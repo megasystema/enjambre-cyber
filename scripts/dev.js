@@ -13,7 +13,7 @@
  *   NEO4J_JAVA_HOME  Java to run that Neo4j with (Neo4j 5 needs Java 17 or 21)
  *   FRONTEND_HOST    address the web page listens on (default: all addresses, as before)
  *
- * The backend runs with `uv run` when uv is on PATH, otherwise with backend/.venv's Python.
+ * The backend runs with backend/.venv's Python (made by `npm run setup:all`), or `uv run` without one.
  * Everything this script started is stopped when one part exits or on Ctrl+C.
  */
 const { spawn, spawnSync } = require('child_process')
@@ -178,15 +178,13 @@ async function startNeo4j(env) {
 
 function startBackend() {
   const backend = path.join(ROOT, 'backend')
+  const py = path.join(backend, '.venv', IS_WIN ? 'Scripts/python.exe' : 'bin/python')
+  if (fs.existsSync(py)) return run('backend', py, ['run.py'], { cwd: backend })
   if (hasCommand('uv')) {
     return run('backend', 'uv', ['run', '--project', backend, 'python', 'run.py'], { cwd: backend })
   }
-  const py = path.join(backend, '.venv', IS_WIN ? 'Scripts/python.exe' : 'bin/python')
-  if (!fs.existsSync(py)) {
-    log('backend', 'uv is not on PATH and backend/.venv is missing: run `npm run setup:backend` first')
-    return stopAll(1)
-  }
-  return run('backend', py, ['run.py'], { cwd: backend })
+  log('backend', 'the backend is not installed yet: run `npm run setup:all` first')
+  return stopAll(1)
 }
 
 function startFrontend(env) {
@@ -212,9 +210,23 @@ async function main() {
   process.on('SIGTERM', () => stopAll(0))
   if (only === 'backend') return startBackend()
   if (only === 'frontend') return startFrontend(env)
+  if (!fs.existsSync(path.join(ROOT, '.env'))) {
+    console.log('No .env settings file yet: run `npm run init` to enter your AI key. Starting anyway;')
+    console.log('the start page will show what is missing.')
+  }
   await startNeo4j(env)
   startBackend()
   startFrontend(env)
+  // Say where to go once both parts answer (the web page port can move if 3000 is taken: Vite prints it).
+  const backendPort = Number(env.FLASK_PORT || 5001)
+  for (let i = 0; i < 120 && !stopping; i++) {
+    if (await portOpen(backendPort) && await portOpen(3000)) {
+      console.log('\n  Enjambre is ready: open http://localhost:3000   (stop: Ctrl+C, or `npm run stop`)')
+      console.log('  Problems? Run `npm run doctor` in another terminal.\n')
+      return
+    }
+    await new Promise((r) => setTimeout(r, 1000))
+  }
 }
 
 main()

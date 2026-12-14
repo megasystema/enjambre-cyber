@@ -6,7 +6,7 @@
         {{ busy ? t('translating') : showing === 'es' ? t('showEnglish') : t('showSpanish') }}
       </button>
     </div>
-    <div v-if="error" class="cy-err">{{ error }}</div>
+    <ErrorBox :msg="error" />
     <div class="md" v-html="html"></div>
   </div>
 </template>

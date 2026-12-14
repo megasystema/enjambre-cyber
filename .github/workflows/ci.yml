@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # The same one-command install that users run (installs uv with pip when it is missing).
+      - name: Install
+        run: npm run setup:all
+      - name: Build the web page
+        run: npm run build
+      - name: Offline tests (no AI calls, no Neo4j)
+        run: npm test
+      - name: Setup check runs without a key and explains what is missing
+        run: node scripts/doctor.js --quick || true

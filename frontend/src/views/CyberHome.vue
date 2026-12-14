@@ -9,6 +9,7 @@
     </nav>
     <div class="cy-banner">{{ t('simBanner') }}</div>
     <div class="cy-main">
+      <SetupPanel />
       <h1>{{ t('homeTitle') }}</h1>
       <p class="lead">{{ t('homeDesc') }}</p>
       <div class="cy-grid2">
@@ -29,7 +30,7 @@
               <div class="cy-progress"><div :style="{ width: progress + '%' }"></div></div>
             </div>
           </div>
-          <div v-if="error" class="cy-err">{{ error }}</div>
+          <ErrorBox :msg="error" />
         </div>
         <div class="cy-card">
           <h2 style="margin-top:0">{{ t('listTitle') }}</h2>
@@ -61,6 +62,7 @@ import './cyber.css'
 import { t } from '../i18n'
 import { cyberApi, sleep } from '../api/cyber'
 import LangSwitch from '../components/cyber/LangSwitch.vue'
+import SetupPanel from '../components/cyber/SetupPanel.vue'
 
 const router = useRouter()
 const items = ref([]); const loaded = ref(false); const busy = ref(false); const error = ref('')

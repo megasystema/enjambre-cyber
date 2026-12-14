@@ -10,7 +10,7 @@
       <input type="range" min="0" :max="Math.max(0, events.length - 1)" v-model.number="step" style="flex:1;min-width:200px" />
       <span class="mono muted">{{ t('step') }} {{ step + 1 }}/{{ events.length }}</span>
     </div>
-    <div v-if="error" class="cy-err">{{ error }}</div>
+    <ErrorBox :msg="error" />
     <div class="cy-split">
       <div class="cy-timeline" ref="tl">
         <div v-for="(e, i) in events" :key="i" class="ev" :class="[e.team, { on: i === step, future: i > step }]"

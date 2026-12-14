@@ -16,13 +16,24 @@ else:
     # If no .env in root, try to load environment variables (for production)
     load_dotenv(override=True)
 
+# One key for everything: the social simulation engine (CAMEL-AI) reads OPENAI_API_KEY and
+# OPENAI_API_BASE_URL; when they are not set, use the LLM ones so users only enter one key.
+def apply_one_key():
+    for ours, theirs in (('LLM_API_KEY', 'OPENAI_API_KEY'), ('LLM_BASE_URL', 'OPENAI_API_BASE_URL')):
+        if os.environ.get(ours) and not os.environ.get(theirs):
+            os.environ[theirs] = os.environ[ours]
+
+
+apply_one_key()
+
 
 class Config:
     """Flask configuration class"""
 
     # Flask configuration
     SECRET_KEY = os.environ.get('SECRET_KEY', 'mirofish-secret-key')
-    DEBUG = os.environ.get('FLASK_DEBUG', 'True').lower() == 'true'
+    # Off by default: the debug page can run code. Set FLASK_DEBUG=true only while developing.
+    DEBUG = os.environ.get('FLASK_DEBUG', 'False').lower() == 'true'
 
     # JSON configuration - disable ASCII escaping to display Chinese directly (not as \uXXXX)
     JSON_AS_ASCII = False

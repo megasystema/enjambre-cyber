@@ -30,7 +30,13 @@ def _get_storage():
     """Get Neo4jStorage from Flask app extensions."""
     storage = current_app.extensions.get('neo4j_storage')
     if not storage:
-        raise ValueError("GraphStorage not initialized — check Neo4j connection")
+        # Neo4j may have been started after the backend: try once more before giving up.
+        from ..storage import Neo4jStorage
+        try:
+            storage = Neo4jStorage()
+            current_app.extensions['neo4j_storage'] = storage
+        except Exception:
+            raise ValueError("Neo4j is not reachable (GraphStorage not initialized) — check the Neo4j connection")
     return storage
 
 

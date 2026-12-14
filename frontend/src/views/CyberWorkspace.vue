@@ -9,7 +9,7 @@
     </nav>
     <div class="cy-banner">{{ t('simBanner') }}</div>
     <div class="cy-main">
-      <div v-if="error" class="cy-err">{{ error }}</div>
+      <ErrorBox :msg="error" />
       <template v-if="ov">
         <h1>{{ ov.name }}</h1>
         <div class="muted">{{ t('question') }}: {{ ov.question }} · <span class="mono">{{ simulationId }}</span></div>

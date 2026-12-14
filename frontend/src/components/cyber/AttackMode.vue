@@ -13,7 +13,7 @@
         <div class="mono muted">{{ t('running') }}: {{ st.runs_done || 0 }}/{{ st.runs || runs }} {{ t('runsDone') }}</div>
         <div class="cy-progress"><div :style="{ width: (100 * (st.runs_done || 0) / (st.runs || runs)) + '%' }"></div></div>
       </div>
-      <div v-if="error" class="cy-err">{{ error }}</div>
+      <ErrorBox :msg="error" />
     </div>
 
     <template v-if="results">
@@ -54,7 +54,7 @@
       </div>
       <div v-if="reportBusy"><div class="muted">{{ t('reportWorking') }}</div>
         <div class="cy-progress"><div :style="{ width: reportProgress + '%' }"></div></div></div>
-      <div v-if="reportError" class="cy-err">{{ reportError }}</div>
+      <ErrorBox :msg="reportError" />
     </div>
     <div v-if="report" class="cy-card" style="margin-top:12px"><MarkdownReport :markdown="report" /></div>
   </div>

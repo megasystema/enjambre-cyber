@@ -9,7 +9,7 @@
         <label class="cy-check"><input type="checkbox" v-model="useAi" /> {{ aiLabel }}</label>
         <button class="cy-btn" :disabled="busy" @click="go">{{ busy ? t('loading') : buttonLabel }}</button>
       </div>
-      <div v-if="error" class="cy-err">{{ error }}</div>
+      <ErrorBox :msg="error" />
     </div>
     <div v-if="markdown" class="cy-card" style="margin-top:12px"><MarkdownReport :markdown="markdown" /></div>
   </div>

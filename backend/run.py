@@ -25,13 +25,13 @@ from app.config import Config
 def main():
     """Main function"""
     # Validate configuration
+    # Problems are reported but do not stop the start: the web page then shows a setup panel
+    # with the fix, instead of a page that cannot reach the backend.
     errors = Config.validate()
     if errors:
-        print("Configuration errors:")
+        print("Setup problems (the start page explains how to fix them; or run `npm run doctor`):")
         for err in errors:
             print(f"  - {err}")
-        print("\nPlease check configuration in .env file")
-        sys.exit(1)
 
     # Create application
     app = create_app()

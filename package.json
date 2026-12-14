@@ -3,14 +3,18 @@
   "version": "0.2.0",
   "description": "Enjambre: an AI agent swarm for cybersecurity tabletop exercises (fork of MiroFish-Offline)",
   "scripts": {
+    "setup:all": "node scripts/setup.js",
+    "init": "node scripts/init.js",
+    "doctor": "node scripts/doctor.js",
+    "dev": "node scripts/dev.js",
+    "stop": "node scripts/dev.js stop",
+    "neo4j:install": "node scripts/neo4j-install.js",
     "setup": "npm install && cd frontend && npm install",
     "setup:backend": "cd backend && uv sync",
-    "setup:all": "npm run setup && npm run setup:backend",
-    "dev": "node scripts/dev.js",
     "backend": "node scripts/dev.js backend",
     "frontend": "node scripts/dev.js frontend",
     "build": "cd frontend && npm run build",
-    "stop": "node scripts/dev.js stop"
+    "test": "node scripts/test.js"
   },
   "devDependencies": {
     "concurrently": "^9.1.2"

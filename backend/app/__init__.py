@@ -104,6 +104,13 @@ def create_app(config_class=Config):
     def health():
         return {'status': 'ok', 'service': 'MiroFish-Offline Backend'}
 
+    # Setup check for the start page (?live=1 also asks the AI provider whether the key and model work;
+    # listing models costs nothing). Keys are never sent back, only whether they are set.
+    @app.route('/api/setup/check')
+    def setup_check():
+        from .doctor import run_checks
+        return {'success': True, 'data': run_checks(live=request.args.get('live') == '1')}
+
     if should_log_startup:
         logger.info("MiroFish-Offline Backend startup complete")
 

@@ -62,3 +62,8 @@ backend/venv311/
 
 # Process ids saved by scripts/dev.js
 .dev-pids.json
+
+# Neo4j and Java downloaded by `npm run neo4j:install`
+tools/
+.env.bak
+.dev-pids.json

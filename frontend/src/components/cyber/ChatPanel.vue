@@ -18,7 +18,7 @@
         <button class="cy-btn" :disabled="busy || !text.trim()">{{ t('send') }}</button>
       </form>
     </div>
-    <div v-if="error" class="cy-err">{{ error }}</div>
+    <ErrorBox :msg="error" />
   </div>
 </template>
 
