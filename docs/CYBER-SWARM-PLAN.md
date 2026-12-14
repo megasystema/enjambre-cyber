@@ -1,7 +1,7 @@
 # Cyber Swarm: plan for a cybersecurity fork of MiroFish-Offline
 
 Status: Phases 0-8 done (2026-12-14). See CHANGES.md.
-Working name: **Cyber Swarm**. Pick the final name before publishing; it must not use "MiroFish".
+Name: **Enjambre** (Spanish for "swarm"), chosen 2026-12-14. Subtitle: "an AI agent swarm for cybersecurity tabletop exercises". Planned repository name: `enjambre-cyber`. It must not use "MiroFish".
 
 ## Goal
 
