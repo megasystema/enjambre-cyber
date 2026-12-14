@@ -99,3 +99,31 @@ Working name: Cyber Swarm (the final name is still to be chosen). Plan: [docs/CY
 - Result on the sample company (20 runs, rule brain): at least one attacker succeeded in 19 of 20 runs; the former
   employee succeeded in 16 of 20 and was never seen; 270 of 303 alerts were missed because nobody reads the router
   or web shop logs. The same batch run twice, from the API or offline, gives the same digest.
+
+## Phase 4: attack/defense report and chat (2026-12-14)
+
+- **Report** (`backend/app/cyber/report.py`), made by `POST /api/report/generate` for cyber simulations and saved
+  like any other report:
+  - a verdict with numbers for each key question: will an attacker reach its goal, can it reach the most sensitive
+    data, would the business notice, could it recover from ransomware, is money at risk;
+  - **fixes ranked by what-if runs:** the same batch (default 50 runs) is re-run with one fix at a time (each of up
+    to 20 weaknesses, or "someone reads this alert source"), then a best combination of up to five is built one fix
+    at a time;
+  - attack paths grouped by how each attacker got in and how it ended; ATT&CK technique table with links;
+    crown-jewel table; alerts by source and the response-team gaps; an example run as a timeline;
+  - a banner that results are model estimates, the method, digest and safety rules;
+  - optional LLM summary and answer to the scenario question, kept only if every number in it is in the results.
+- **Chat** (`backend/app/cyber/chat.py`, `POST /api/simulation/<id>/cyber/chat`): ask the analyst about the
+  results, or interview any attacker, defender or staff agent about a run. Technique level only; requests for
+  commands get a defensive answer, and code-like replies are replaced.
+- **Engine changes for fair what-if comparisons:** every die roll has its own random stream (seed, round, agent,
+  purpose), so a fix changes only the rolls it affects; breaking in with no known weakness is harder (-4); MFA that
+  has been turned on blocks password attacks and stolen passwords (-8) and weakens email phishing; a fixed password
+  weakness invalidates passwords an insider knew; network devices are not "encrypted". The Phase 3 digests change
+  because of this; batches are still repeatable.
+- Fixed in the original code: `/api/report/generate/status` said "completed" for a forced regeneration as soon as an
+  older report existed; it now reports the task when a task id is given.
+- `pipeline.py report` has `--runs`, `--no-llm`, `--force`; new `pipeline.py chat`.
+- Sample company, 50 runs: an attacker succeeded in 46 of 50 runs; MFA on email alone cut attacker successes from
+  85 to 79; the best five fixes together cut them to 59. One fix alone rarely stops the former employee, who
+  switches to another open door.

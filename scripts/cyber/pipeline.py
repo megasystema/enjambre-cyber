@@ -2,8 +2,10 @@
 
   python scripts/cyber/pipeline.py graph   --mode cyber --name NAME --question Q FILE [FILE ...]
   python scripts/cyber/pipeline.py prepare --project PROJECT_ID
-  python scripts/cyber/pipeline.py run     --simulation SIM_ID --rounds N
-  python scripts/cyber/pipeline.py report  --simulation SIM_ID --out report.md
+  python scripts/cyber/pipeline.py run     --simulation SIM_ID --rounds N        (social mode)
+  python scripts/cyber/pipeline.py batch   --simulation SIM_ID --runs 20       (cyber mode)
+  python scripts/cyber/pipeline.py report  --simulation SIM_ID --out report.md [--runs 50] [--no-llm] [--force]
+  python scripts/cyber/pipeline.py chat    --simulation SIM_ID [--agent red-1] "question"
 
 `graph` uploads documents and builds the knowledge graph; it prints the project and graph ids.
 Only the standard library is used.
@@ -145,13 +147,27 @@ def cmd_batch(a):
 
 
 def cmd_report(a):
-    d = call("POST", "/api/report/generate", {"simulation_id": a.simulation})["data"]
+    body = {"simulation_id": a.simulation, "force_regenerate": a.force, "use_llm": not a.no_llm}
+    if a.runs:
+        body["runs"] = a.runs
+    d = call("POST", "/api/report/generate", body)["data"]
     rid, tid = d.get("report_id"), d.get("task_id")
     wait(lambda: call("POST", "/api/report/generate/status", {"task_id": tid, "simulation_id": a.simulation})["data"],
          lambda s: s.get("status") in ("completed", "failed"), every=6, label="report")
     rep = call("GET", f"/api/report/{rid}")["data"]
     Path(a.out).write_text(rep.get("markdown_content") or json.dumps(rep), encoding="utf-8")
     print("report", rid, "saved to", a.out)
+
+
+def cmd_chat(a):
+    body = {"agent_id": a.agent, "message": " ".join(a.message)}
+    if a.seed is not None:
+        body["seed"] = a.seed
+    try:
+        d = call("POST", f"/api/simulation/{a.simulation}/cyber/chat", body)["data"]
+    except urllib.error.HTTPError as e:
+        sys.exit(json.loads(e.read() or b"{}").get("error") or str(e))
+    print(d["answer"])
 
 
 def main():
@@ -180,8 +196,16 @@ def main():
     rp = sub.add_parser("report")
     rp.add_argument("--simulation", required=True)
     rp.add_argument("--out", required=True)
+    rp.add_argument("--runs", type=int, help="cyber: runs per what-if batch (default 50)")
+    rp.add_argument("--no-llm", action="store_true", help="cyber: skip the LLM summary")
+    rp.add_argument("--force", action="store_true", help="make a new report even if one exists")
+    c = sub.add_parser("chat", help="cyber: ask the analyst or interview an agent")
+    c.add_argument("--simulation", required=True)
+    c.add_argument("--agent", default="analyst")
+    c.add_argument("--seed", type=int)
+    c.add_argument("message", nargs="+")
     a = ap.parse_args()
-    {"graph": cmd_graph, "prepare": cmd_prepare, "run": cmd_run, "batch": cmd_batch, "report": cmd_report}[a.cmd](a)
+    {"graph": cmd_graph, "prepare": cmd_prepare, "run": cmd_run, "batch": cmd_batch, "report": cmd_report, "chat": cmd_chat}[a.cmd](a)
 
 
 if __name__ == "__main__":

@@ -20,6 +20,70 @@ from ..utils.logger import get_logger
 logger = get_logger('mirofish.api.report')
 
 
+def _start_cyber_report(task_manager, task_id, report_id, state, project, graph_id, data):
+    """Cyber mode A report: what-if batches + verdicts, saved like any other report."""
+    import json as _json
+    from datetime import datetime
+    from ..cyber import report as cyber_report
+    from ..services.report_agent import Report
+
+    manager = SimulationManager()
+    sim_dir = manager._get_simulation_dir(state.simulation_id)
+
+    def load(name):
+        path = os.path.join(sim_dir, name)
+        if not os.path.exists(path):
+            return None
+        with open(path, 'r', encoding='utf-8') as f:
+            return _json.load(f)
+
+    world, roster, config = load("cyber_world.json"), load("cyber_agents.json"), load("cyber_config.json") or {}
+    if not world or not roster:
+        raise ValueError("Prepare the cyber simulation first")
+    batch = load("cyber_results.json")
+    runs = int(data.get("runs", 50))
+    if not 1 <= runs <= 500:
+        raise ValueError("runs must be between 1 and 500")
+    seed = int(data.get("seed", (batch or {}).get("first_seed", config.get("seed", 1))))
+    max_rounds = int(data.get("max_rounds", (batch or {}).get("max_rounds", config.get("max_rounds", 12))))
+    use_llm = bool(data.get("use_llm", True))
+    note = ""
+    if batch and batch.get("brains", {}).get("red") == "llm":
+        note = ("The batch you ran used the LLM brain; this report's numbers and what-if runs use the rule brain so "
+                "that fixes can be compared fairly.")
+
+    def run():
+        try:
+            task_manager.update_task(task_id, status=TaskStatus.PROCESSING, progress=5, message="Cyber report: starting")
+            llm = None
+            if use_llm:
+                from ..utils.llm_client import LLMClient
+                llm = LLMClient()
+            steps = {"n": 0}
+
+            def progress(msg):
+                steps["n"] += 1
+                task_manager.update_task(task_id, progress=min(95, 5 + steps["n"] * 3), message=f"Cyber report: {msg}")
+
+            out = cyber_report.generate(project.name or "Cyber simulation", project.simulation_requirement or "",
+                                        world, roster, runs=runs, seed=seed, max_rounds=max_rounds, llm=llm,
+                                        progress=progress, batch_note=note)
+            with open(os.path.join(sim_dir, "cyber_report.json"), 'w', encoding='utf-8') as f:
+                _json.dump({k: v for k, v in out.items() if k != "markdown"}, f, ensure_ascii=False, indent=2)
+            now = datetime.now().isoformat()
+            rep = Report(report_id=report_id, simulation_id=state.simulation_id, graph_id=graph_id,
+                         simulation_requirement=project.simulation_requirement or "", status=ReportStatus.COMPLETED,
+                         markdown_content=out["markdown"], created_at=now, completed_at=now)
+            ReportManager.save_report(rep)
+            task_manager.complete_task(task_id, result={"report_id": report_id, "simulation_id": state.simulation_id,
+                                                        "status": "completed"})
+        except Exception as e:
+            logger.error(f"Cyber report failed: {e}")
+            task_manager.fail_task(task_id, str(e))
+
+    threading.Thread(target=run, daemon=True).start()
+
+
 # ============== Report Generation Interface ==============
 
 @report_bp.route('/generate', methods=['POST'])
@@ -67,6 +131,13 @@ def generate_report():
             task_type="report_generate",
             metadata={"simulation_id": simulation_id, "graph_id": graph_id, "report_id": report_id}
         )
+
+        if state.mode == "cyber":
+            _start_cyber_report(task_manager, task_id, report_id, state, project, graph_id, data)
+            return jsonify({"success": True, "data": {
+                "simulation_id": simulation_id, "report_id": report_id, "task_id": task_id,
+                "status": "generating", "message": "Cyber report started (what-if runs, then the report)",
+                "already_generated": False}})
 
         # Initialize graph_tools in Flask context BEFORE spawning thread
         # (current_app is not available inside background threads)
@@ -120,7 +191,9 @@ def get_generate_status():
         task_id = data.get('task_id')
         simulation_id = data.get('simulation_id')
 
-        if simulation_id:
+        # With a task_id, report that task (a forced regeneration must not look finished just because an older
+        # report exists); without one, fall back to "a completed report already exists".
+        if simulation_id and not task_id:
             existing_report = ReportManager.get_report_by_simulation(simulation_id)
             if existing_report and existing_report.status == ReportStatus.COMPLETED:
                 return jsonify({"success": True, "data": {

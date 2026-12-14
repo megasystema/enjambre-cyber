@@ -15,12 +15,14 @@ from .engine import CyberRun, RuleBrain
 def run_batch(world: Dict[str, Any], roster: Dict[str, Any], runs: int = 20, seed: int = 1, max_rounds: int = 12,
               start_day: int = 0, start_hour: int = 8, red_brain=None, blue_brain=None,
               progress: Optional[Callable[[int, int, Dict[str, Any]], None]] = None,
-              on_run: Optional[Callable[[Dict[str, Any]], None]] = None) -> Dict[str, Any]:
+              on_run: Optional[Callable[[Dict[str, Any]], None]] = None,
+              fixes: Optional[Dict[str, List[str]]] = None) -> Dict[str, Any]:
     results = []
     digest = hashlib.sha256()
     for i in range(runs):
         run = CyberRun(world, roster, seed=seed + i, max_rounds=max_rounds, start_day=start_day,
-                       start_hour=start_hour, red_brain=red_brain or RuleBrain(), blue_brain=blue_brain or RuleBrain())
+                       start_hour=start_hour, red_brain=red_brain or RuleBrain(), blue_brain=blue_brain or RuleBrain(),
+                       fixes=fixes)
         res = run.run()
         digest.update(json.dumps(res, sort_keys=True, ensure_ascii=False).encode("utf-8"))
         if on_run:
@@ -36,6 +38,19 @@ def run_batch(world: Dict[str, Any], roster: Dict[str, Any], runs: int = 20, see
     return summary
 
 
+OUTCOME_WORDS = {"stolen": "data stolen", "encrypted": "systems encrypted", "destroyed": "data destroyed",
+                 "manipulated": "data altered", "fraud": "fraudulent payment"}
+
+
+def path_group(row: Dict[str, Any]) -> str:
+    """'got in via T1110.003 on Office email -> fraudulent payment (T1657 Owner)': how an attacker got in and how
+    its successful run ended, so many slightly different paths group together."""
+    fa = row.get("first_access") or {}
+    start = f'{fa.get("technique", "?")} on {fa.get("target", "?")}' if fa else "?"
+    last = row["path"][-1] if row.get("path") else "?"
+    return f'got in via {start} -> {OUTCOME_WORDS.get(row.get("outcome"), row.get("outcome"))} ({last})'
+
+
 def _rate(n: int, total: int) -> Dict[str, Any]:
     return {"count": n, "of": total, "rate": round(n / total, 3) if total else 0.0}
 
@@ -48,6 +63,7 @@ def summarise(world: Dict[str, Any], roster: Dict[str, Any], results: List[Dict[
         rows = [next(x for x in res["red"] if x["id"] == a["id"]) for res in results]
         won = [x for x in rows if x["goal_reached"]]
         paths = Counter(" > ".join(x["path"]) for x in won if x["path"])
+        groups = Counter(path_group(x) for x in won)
         firsts = Counter(x["first_access"]["target"] for x in rows if x["first_access"])
         attackers[a["id"]] = {
             "name": a["name"], "archetype": a["archetype"], "goal": rows[0]["goal"] if rows else None,
@@ -58,6 +74,7 @@ def summarise(world: Dict[str, Any], roster: Dict[str, Any], results: List[Dict[
             "gave_up": _rate(sum(1 for x in rows if x["status"] == "gave_up"), total),
             "first_access_points": dict(firsts.most_common()),
             "top_paths": [{"path": p, "runs": n} for p, n in paths.most_common(3)],
+            "path_groups": [{"group": g, "runs": n} for g, n in sorted(groups.items(), key=lambda x: (-x[1], x[0]))],
         }
 
     jewels = {}

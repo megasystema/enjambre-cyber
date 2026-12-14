@@ -6,6 +6,9 @@ POST /api/simulation/<id>/cyber/start     {"runs": 20, "seed": 1, "max_rounds": 
 GET  /api/simulation/<id>/cyber/status
 GET  /api/simulation/<id>/cyber/results
 GET  /api/simulation/<id>/cyber/runs/<seed>
+POST /api/simulation/<id>/cyber/chat      {"agent_id": "analyst" | "red-1" | ..., "message": "...",
+                                            "history": [{"role": "user"|"assistant", "content": "..."}], "seed": n}
+The report itself is made with POST /api/report/generate (cyber simulations get the attack/defense report).
 """
 
 import os
@@ -132,3 +135,28 @@ def cyber_run(simulation_id, seed):
     if not res:
         return jsonify({"success": False, "error": f"No run with seed {seed}"}), 404
     return jsonify({"success": True, "data": res})
+
+
+@simulation_bp.route('/<simulation_id>/cyber/chat', methods=['POST'])
+def cyber_chat(simulation_id):
+    manager, state, err = _cyber_sim(simulation_id)
+    if err:
+        return err
+    data = request.get_json() or {}
+    agent_id = data.get("agent_id") or "analyst"
+    message = (data.get("message") or "").strip()
+    if not message:
+        return jsonify({"success": False, "error": "message is required"}), 400
+    seed = data.get("seed")
+    try:
+        seed = int(seed) if seed is not None else None
+    except (TypeError, ValueError):
+        return jsonify({"success": False, "error": "seed must be a whole number"}), 400
+    from ..cyber.chat import chat
+    from ..utils.llm_client import LLMClient
+    try:
+        out = chat(manager._get_simulation_dir(simulation_id), agent_id, message, data.get("history"), LLMClient(),
+                   seed=seed)
+    except ValueError as e:
+        return jsonify({"success": False, "error": str(e)}), 400
+    return jsonify({"success": True, "data": out})

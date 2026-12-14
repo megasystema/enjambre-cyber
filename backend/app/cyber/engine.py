@@ -14,6 +14,7 @@ Everything happens on the model built from the documents. Moves are named by tec
 never produces commands, code or payloads. Same world + roster + seed = same run (rule brain).
 """
 
+import hashlib
 import json
 import random
 import re
@@ -24,6 +25,9 @@ from .attack import TECHNIQUES
 DC = 14                      # referee's target number for d20 + skill + modifiers
 ROUND_HOURS = 4
 WEAKNESS_BONUS = 4           # per matching weakness, at most two count
+NO_WEAKNESS_PENALTY = -4     # breaking in / stealing passwords with no known weakness to use is hard
+MFA_PENALTY = 8              # password attacks and stolen passwords against multi-factor sign-in
+WEAKNESS_DRIVEN = {"T1190", "T1110", "T1078.001", "T1133", "T1003", "T1490", "T1657"}
 CONTROL_PENALTY = 4          # per matching control (halved if the control itself has a weakness)
 
 # Keywords in a weakness (name, details, or the target's attributes) that help a technique family.
@@ -169,8 +173,12 @@ class LLMBrain:
 class CyberRun:
     def __init__(self, world: Dict[str, Any], roster: Dict[str, Any], seed: int, max_rounds: int = 12,
                  start_day: int = 0, start_hour: int = 8, red_brain=None, blue_brain=None,
-                 log: Optional[Callable[[str], None]] = None):
+                 log: Optional[Callable[[str], None]] = None, fixes: Optional[Dict[str, List[str]]] = None):
+        """fixes (what-if runs): {"patch": [weakness uuids fixed before the run starts],
+        "watch": [detection uuids someone now watches]}."""
         self.world = world
+        self.fixes = {"patch": list((fixes or {}).get("patch", [])), "watch": list((fixes or {}).get("watch", []))}
+        self.patched: Set[str] = set(self.fixes["patch"])
         self.roster = roster
         self.seed = seed
         self.rng = random.Random(seed)
@@ -186,7 +194,6 @@ class CyberRun:
         self.round = 0
         # shared state
         self.contained: Set[str] = set()
-        self.patched: Set[str] = set()
         self.encrypted: Set[str] = set()
         self.restored: Set[str] = set()
         self.stolen: Dict[str, str] = {}           # datastore -> red id
@@ -263,7 +270,8 @@ class CyberRun:
         return f'{e["name"]} {e.get("summary", "")} {attrs}'.lower()
 
     def _weak_hit(self, uuids: List[str], words: List[str]) -> bool:
-        return any(_has(self._text(w), words) for u in uuids for w in self.world["weaknesses_of"].get(u, []))
+        return any(_has(self._text(w), words) for u in uuids for w in self.world["weaknesses_of"].get(u, [])
+                   if w not in self.patched)
 
     # ------------------------------------------------------------ agents
     def _red_state(self, a):
@@ -274,6 +282,12 @@ class CyberRun:
             for u, e in self.E.items():
                 if e["type"] == "Account" and e["name"] == name:
                     creds.add(u)
+        # A fixed password weakness means the password was changed: known passwords stop working.
+        pw_words = ["password", "not changed", "shared", "former", "known by"]
+        if any(_has(self._text(w), ["former", "ex-employee", "known by"]) for w in self.patched):
+            creds = set()
+        creds = {c for c in creds if not any(w in self.patched and _has(self._text(w), pw_words)
+                                             for w in self.world["weaknesses_of"].get(c, []))}
         if a["archetype"] == "insider":
             for z in self.zone_members:
                 if self._weak_hit([z], ["guest", "not separated"]) or "guest" in self.E[z]["name"].lower():
@@ -332,6 +346,12 @@ class CyberRun:
                     hits += 1
         if hits == 0 and _has(self._text(target), HELPS.get(fam, [])) and fam not in ("T1133",):
             mods.append(("target attributes", 2))
+            hits = 1
+        has_creds = any(m[0] == "valid credentials" for m in extra)
+        if hits == 0 and fam in WEAKNESS_DRIVEN and not has_creds:
+            mods.append(("no known weakness to use", NO_WEAKNESS_PENALTY))
+        if (fam in ("T1110", "T1078", "T1133") or tid == "T1078.001") and self._mfa_on(related):
+            mods.append(("multi-factor sign-in is on", -MFA_PENALTY))
         controls = []
         for u in related:
             controls += self.world["controls_of"].get(u, [])
@@ -355,8 +375,24 @@ class CyberRun:
             mods.append(("did reconnaissance", 2))
         return sum(m[1] for m in mods), mods, used
 
-    def roll(self) -> int:
-        return self.rng.randint(1, 20)
+    def _stream(self, *key) -> random.Random:
+        """Separate random stream per (round, agent, purpose...). A what-if fix then changes only the
+        dice that involve it, instead of reshuffling every later roll (common random numbers)."""
+        h = hashlib.sha256(("|".join(str(k) for k in (self.seed,) + key)).encode()).hexdigest()
+        return random.Random(int(h[:16], 16))
+
+    def _mfa_on(self, uuids: List[str]) -> bool:
+        """MFA counts as on if a 'no MFA' weakness on these things was fixed, or an account says mfa: yes."""
+        for u in uuids:
+            if str(self.E[u]["attributes"].get("mfa", "")).lower() in ("yes", "true", "on"):
+                return True
+            for w in self.world["weaknesses_of"].get(u, []):
+                if w in self.patched and _has(self._text(w), ["no mfa", "mfa"]):
+                    return True
+        return False
+
+    def roll(self, *key) -> int:
+        return self._stream(*key).randint(1, 20)
 
     @staticmethod
     def chance(total_mod: int) -> float:
@@ -412,6 +448,9 @@ class CyberRun:
                     pr = st["habits"]["click_risk"] * (0.7 + 0.15 * skill) * factor
                     if tid == "T1566.001" and any(self.world["controls_of"].get(d) for d in self.person_access[p]):
                         pr *= 0.5
+                    if tid == "T1566.002" and self._mfa_on(self.email_accounts + self.email_services):
+                        pr *= 0.3
+                        o["mods"].append(("multi-factor sign-in on email", 0))
                     o["p"] = round(min(0.9, pr), 3)
                     opts.append(o)
         if "use_creds" in kinds or "lateral" in kinds:
@@ -464,7 +503,8 @@ class CyberRun:
                     opts.append(self._opt(r, "inhibit", "T1490", d, E[d]["name"]))
         if "encrypt" in kinds:
             for c in sorted(ctl):
-                if E[c]["type"] == "Asset" and c not in self.encrypted:
+                if E[c]["type"] == "Asset" and c not in self.encrypted and not _has(
+                        self._text(c), ["router", "switch", "firewall", "access point", "modem", "printer"]):
                     bonus = [("backups already destroyed", 2)] if self.backups_destroyed else []
                     opts.append(self._opt(r, "encrypt", "T1486", c, E[c]["name"], bonus))
         for kind, tid in (("destroy", "T1485"), ("manipulate", "T1565")):
@@ -530,14 +570,14 @@ class CyberRun:
                "has_access_to": [self.E[u]["name"] for u in sorted(r["controls"])],
                "credentials": [self.E[u]["name"] for u in sorted(r["creds"])],
                "data_collected": [self.E[u]["name"] for u in sorted(r["collected"])]}
-        i, reason = self.red_brain.choose(r["agent"], opts, self.rng, ctx)
+        i, reason = self.red_brain.choose(r["agent"], opts, self._stream(self.round, r["id"], "choose"), ctx)
         o = opts[i]
         if o["kind"] == "phish":
-            roll_pct = self.rng.random()
+            roll_pct = self._stream(self.round, r["id"], "phish").random()
             success = roll_pct < o["p"]
             roll_info = {"roll": round(roll_pct, 3), "needed": f'< {o["p"]}'}
         else:
-            die = self.roll()
+            die = self.roll(self.round, r["id"], "attack")
             success = die == 20 or (die != 1 and die + o["total"] >= DC)
             roll_info = {"roll": die, "modifier": o["total"], "needed": DC}
         ev = self._event("red", r["id"], o["kind"], tid=o["tid"], target=o["target"], success=success,
@@ -545,14 +585,17 @@ class CyberRun:
         if success:
             r["fails_in_row"] = 0
             self.used_weakness.setdefault(r["id"], []).extend(o["used"])
+            had_access = r["first_access"] is not None
             self._apply_red(r, o, ev)
+            if not had_access and r["first_access"] is not None:
+                r["first_access"]["technique"] = o["tid"]
         else:
             r["fails_in_row"] += 1
             r["failed"][(o["tid"], o["target"])] = self._progress(r)
             if o["kind"] == "phish":
                 st = self.staff.get(o["target"])
                 rate = st["habits"]["report_rate"] if st else 0
-                if self.rng.random() < rate:
+                if self._stream(self.round, r["id"], "report").random() < rate:
                     self._raise_alert(o["target"], None, "staff report", o["tid"], r, ev, obvious=False,
                                       reporter=o["target"])
             if r["fails_in_row"] > r["agent"].get("patience", 3) * 2:
@@ -676,7 +719,7 @@ class CyberRun:
                 continue
             if o["kind"] == "fraud" and not success:
                 continue
-            if self.roll() + noise * 2 - r["skills"].get("evasion", 2) >= 12:
+            if self.roll(self.round, r["id"], "detect", d) + noise * 2 - r["skills"].get("evasion", 2) >= 12:
                 self._raise_alert(target, d, self.E[d]["name"], o["tid"], r, ev, obvious=False)
 
     def _watchers(self, det: Optional[str], obvious: bool, reporter: Optional[str]) -> List[Dict[str, Any]]:
@@ -691,6 +734,13 @@ class CyberRun:
         for b in self.blue:
             if b["role"] == "soc_analyst" or b["agent"].get("source_entity") in who:
                 out.append(b)
+        if det in self.fixes["watch"] and not out:
+            # what-if: the sysadmin (or else the approver) now reads this source
+            for role in ("sysadmin", "approver", "incident_lead"):
+                pick = [b for b in self.blue if b["role"] == role]
+                if pick:
+                    out.append(pick[0])
+                    break
         return out
 
     def _raise_alert(self, target, det, source, tid, r, ev, obvious, reporter=None):
@@ -771,7 +821,7 @@ class CyberRun:
         top = [o for o in options if o["score"] == best] if self.blue_brain.name == "rules" else options
         ctx = {"round": self.round, "time": self.clock_label(self.round),
                "alerts": [f'{al["source"]} on {al["target_name"]} ({al["technique"]})' for al in ready[-5:]]}
-        i, reason = self.blue_brain.choose(a, top, self.rng, ctx)
+        i, reason = self.blue_brain.choose(a, top, self._stream(self.round, b["id"], "choose"), ctx)
         choice = top[i]
         self._do_blue(b, choice["act"], choice["target"], reason)
         if acted is not None:
@@ -802,7 +852,7 @@ class CyberRun:
         skills = b["agent"].get("skills", {})
         if act == "investigate":
             b["investigated"].add(t)
-            die = self.roll()
+            die = self.roll(self.round, b["id"], act)
             result = die + skills.get("triage", 2) >= 11
             if result and self._red_on(t):
                 for x in self.blue:
@@ -836,7 +886,7 @@ class CyberRun:
                 self.contained.discard(t)
                 note = "restored"
         elif act == "contact_bank":
-            die = self.roll()
+            die = self.roll(self.round, b["id"], act)
             pending = [f for f in self.fraud if not f["recalled"]]
             result = bool(pending) and die + skills.get("communicate", 2) >= 13
             if result:

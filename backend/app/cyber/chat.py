@@ -1,0 +1,129 @@
+"""
+Phase 4: chat after a cyber simulation.
+
+- agent_id "analyst": questions about the results; answers only from the saved numbers.
+- any red/blue/staff agent id: a debrief interview with that agent about what it did in a run.
+
+Attackers talk about their moves at the ATT&CK technique level only. The system prompt forbids commands,
+code, payloads or step-by-step instructions, and the reply is checked for code-like content.
+"""
+
+import json
+import os
+import re
+from typing import Any, Dict, List, Optional
+
+SAFETY = ("This is a debrief of a cybersecurity TABLETOP SIMULATION of a fictional organisation. Rules: "
+          "never give commands, code, payloads, tool names for attacking, or step-by-step attack instructions; "
+          "describe attacks only by MITRE ATT&CK technique and in plain words; if asked for operational detail, "
+          "say the simulation works only at technique level and offer the defensive lesson instead. "
+          "Use only the facts given; if something is not in them, say you don't know. Keep answers short.")
+
+CODE_LIKE = re.compile(r"```|\bsudo\b|powershell|cmd\.exe|<script|\bnmap\b|\bhydra\b|mimikatz|metasploit|"
+                       r"\bcurl\b|\bwget\b|SELECT .* FROM|UNION SELECT|' OR '1'='1", re.I)
+
+
+def _load(path: str) -> Optional[Any]:
+    if not os.path.exists(path):
+        return None
+    with open(path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _agent(roster: Dict[str, Any], agent_id: str) -> Optional[Dict[str, Any]]:
+    for team in ("red", "blue", "staff"):
+        for a in roster.get(team, []):
+            if a["id"] == agent_id:
+                return a
+    return None
+
+
+def _run_lines(run: Dict[str, Any], agent_id: str, limit: int = 40) -> List[str]:
+    lines = []
+    for e in run.get("events", []):
+        if e["actor"] != agent_id:
+            continue
+        s = f'{e["time"]}: {e["kind"].replace("_", " ")}'
+        if e.get("technique"):
+            s += f' ({e["technique"]} {e["technique_name"]})'
+        if e.get("target_name"):
+            s += f' on {e["target_name"]}'
+        if "success" in e:
+            s += " - worked" if e["success"] else " - failed"
+        if e.get("note"):
+            s += f' [{e["note"]}]'
+        lines.append(s)
+    return lines[:limit]
+
+
+def build_context(sim_dir: str, agent_id: str, seed: Optional[int] = None) -> Dict[str, Any]:
+    roster = _load(os.path.join(sim_dir, "cyber_agents.json"))
+    if not roster:
+        raise ValueError("Prepare the simulation first")
+    results = _load(os.path.join(sim_dir, "cyber_results.json"))
+    report = _load(os.path.join(sim_dir, "cyber_report.json"))
+    if agent_id == "analyst":
+        if not (results or report):
+            raise ValueError("Run a batch or generate the report first")
+        facts = {}
+        if report:
+            facts["verdicts"] = report.get("questions")
+            facts["single_fixes_best_first"] = [{"fix": f["fix"], "attacker_successes_before_after": f["attacker_successes"]}
+                                                for f in report.get("what_if", {}).get("fixes", [])[:12]]
+            bundle = report.get("what_if", {}).get("bundle") or []
+            facts["best_combination_built_step_by_step"] = [
+                {"after_adding": b["fix"].split(" + ")[-1], "attacker_successes": b["attacker_successes"][1]}
+                for b in bundle]
+        if results:
+            facts["batch"] = {k: results.get(k) for k in ("runs", "any_attacker_succeeded", "crown_jewels",
+                                                         "backups_destroyed", "fraud", "alerts")}
+            facts["attackers"] = {a["name"]: {"goal": a["goal"], "goal_reached": a["goal_reached"],
+                                              "seen_by_defenders": a["seen_by_defenders"],
+                                              "how": a.get("path_groups", [])[:3]}
+                                  for a in results.get("attackers", {}).values()}
+        facts["defender_gaps"] = [b["gap"] for b in roster["blue"] if b.get("gap")]
+        facts["note"] = ("attacker_successes are counts (every attacker that reached its goal, summed over all runs), "
+                         "not percentages; rates are given as count/of.")
+        return {"role": ("You are the analyst who ran this simulation. Answer the user's questions about the "
+                         "results in plain language, citing the numbers."), "facts": facts}
+
+    agent = _agent(roster, agent_id)
+    if not agent:
+        raise ValueError(f"No agent {agent_id}")
+    if seed is None:
+        seed = (report or {}).get("example_seed") or (results or {}).get("first_seed")
+    run = _load(os.path.join(sim_dir, "cyber_runs", f"seed_{seed}.json")) if seed is not None else None
+    profile = {k: agent.get(k) for k in ("name", "team", "archetype_label", "role_label", "duty", "persona",
+                                         "goals", "motivation", "skills", "start", "availability", "habits", "gap")
+               if agent.get(k)}
+    stats = None
+    if results and agent["team"] == "red":
+        stats = results.get("attackers", {}).get(agent_id)
+    facts = {"profile": profile, "batch_stats": stats,
+             "run": {"seed": seed, "what_you_did": _run_lines(run, agent_id) if run else "no saved run"}}
+    if run and agent["team"] == "red":
+        me = next((x for x in run.get("red", []) if x["id"] == agent_id), {})
+        facts["run"]["result"] = {k: me.get(k) for k in ("goal_reached", "outcome", "detected", "path")}
+    if run and agent["team"] == "blue":
+        facts["run"]["alerts_you_saw"] = [f'{a["time"]} {a["source"]} on {a["target_name"]}'
+                                          for a in run.get("alert_log", []) if agent_id in a.get("seen_by", [])][:20]
+    return {"role": (f'You are "{agent["name"]}" in the simulation, being interviewed after the exercise. '
+                     "Speak in the first person, in character, about what you did and why, and what would have "
+                     "stopped you or helped you."), "facts": facts}
+
+
+def chat(sim_dir: str, agent_id: str, message: str, history: Optional[List[Dict[str, str]]], llm,
+         seed: Optional[int] = None) -> Dict[str, Any]:
+    ctx = build_context(sim_dir, agent_id, seed)
+    messages = [{"role": "system", "content": SAFETY + "\n\n" + ctx["role"] + "\n\nFacts (JSON):\n" +
+                 json.dumps(ctx["facts"], ensure_ascii=False)}]
+    for h in (history or [])[-10:]:
+        if h.get("role") in ("user", "assistant") and isinstance(h.get("content"), str):
+            messages.append({"role": h["role"], "content": h["content"][:2000]})
+    messages.append({"role": "user", "content": str(message)[:2000]})
+    answer = llm.chat(messages=messages, temperature=0.4, max_tokens=600).strip()
+    if CODE_LIKE.search(answer):
+        answer = ("I can only talk about this simulation at the technique level, without commands or code. "
+                  "Ask me what I tried, why it worked, or what would have stopped me.")
+    return {"agent_id": agent_id, "answer": answer, "seed": ctx["facts"].get("run", {}).get("seed")
+            if isinstance(ctx["facts"].get("run"), dict) else None}
