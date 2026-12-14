@@ -1,9 +1,9 @@
 <template>
   <div class="cy">
     <nav class="cy-nav">
-      <span class="cy-brand">{{ t('brand') }}</span>
+      <span class="cy-brand"><img src="/enjambre-mark-dark.svg" alt="" class="cy-logo" />{{ t('brand') }}</span>
       <div style="display:flex;gap:18px;align-items:center">
-        <router-link to="/">{{ t('home') }}</router-link>
+        <router-link to="/social">{{ t('home') }}</router-link>
         <LangSwitch />
       </div>
     </nav>

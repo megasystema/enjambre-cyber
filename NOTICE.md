@@ -1,6 +1,7 @@
 # Notice
 
-This project is a modified version of other open-source projects. It is licensed under the
+**Enjambre** (an AI agent swarm for cybersecurity tabletop exercises) is a modified version of other
+open-source projects. It is licensed under the
 GNU Affero General Public License v3.0 (AGPL-3.0); see [LICENSE](./LICENSE).
 
 ## Credits
@@ -12,8 +13,12 @@ GNU Affero General Public License v3.0 (AGPL-3.0); see [LICENSE](./LICENSE).
 - **OASIS** by the CAMEL-AI team: https://github.com/camel-ai/oasis
   (the social-media simulation engine used by the original modes)
 
-"MiroFish" is the name of the original project. This fork will be published under its own name
-and doesn't claim any endorsement from the authors above.
+"MiroFish" is the name of the original project. This fork is published under its own name, Enjambre,
+with its own logo, and doesn't claim any endorsement from the authors above. Some internal file and
+module names still say "mirofish"; they are kept so changes from upstream are easier to merge.
+
+Copyright of the original code stays with its authors. Changes made for Enjambre (2026) are under the
+same AGPL-3.0 license.
 
 ## Changes in this fork
 

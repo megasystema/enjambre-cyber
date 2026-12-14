@@ -11,6 +11,10 @@ import CyberWorkspace from '../views/CyberWorkspace.vue'
 const routes = [
   {
     path: '/',
+    redirect: '/cyber'
+  },
+  {
+    path: '/social',
     name: 'Home',
     component: Home
   },

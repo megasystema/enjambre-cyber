@@ -342,6 +342,12 @@ def referee(findings: List[Dict[str, Any]], files: Dict[str, str]) -> Tuple[List
             rejected.append({**f, "reason": "quoted code is not on that line"})
             continue
         f["line"] = hit
+        src = lines[hit - 1]
+        if f["cwe"] in ("CWE-89", "CWE-564") and "rules" not in f["found_by"] and \
+                re.search(r"\.(execute|executemany|query|raw)\s*\(\s*[rbu]?[\"']", src) and not FORMATTED.search(src):
+            # the query is a fixed string literal (values, if any, passed separately): nothing to inject into
+            rejected.append({**f, "reason": "the query on that line is a fixed text with no user input in it"})
+            continue
         for t in ("why", "fix", "title"):
             if PAYLOAD.search(f[t]):
                 f[t] = PAYLOAD.sub("[removed]", f[t])

@@ -1,7 +1,7 @@
 <template>
   <div class="cy">
     <nav class="cy-nav">
-      <span class="cy-brand" @click="$router.push('/cyber')">{{ t('brand') }}</span>
+      <span class="cy-brand" @click="$router.push('/cyber')"><img src="/enjambre-mark-dark.svg" alt="" class="cy-logo" />{{ t('brand') }}</span>
       <div style="display:flex;gap:18px;align-items:center">
         <router-link to="/cyber">← {{ t('back') }}</router-link>
         <LangSwitch />
@@ -82,8 +82,8 @@ import ChatPanel from '../components/cyber/ChatPanel.vue'
 const props = defineProps({ simulationId: String })
 const ov = ref(null)
 const error = ref('')
-const tab = ref('overview')
-const seen = reactive({ overview: true })   // mount a mode the first time its tab opens, then keep it
+const tab = ref(['overview','attack','drill','phish','review','chat'].includes(new URLSearchParams(location.search).get('tab')) ? new URLSearchParams(location.search).get('tab') : 'overview')
+const seen = reactive({ overview: true, [tab.value]: true })   // mount a mode the first time its tab opens, then keep it
 watch(tab, (v) => { seen[v] = true })
 const tabs = [
   { id: 'overview', label: 'tabOverview' }, { id: 'attack', label: 'tabAttack', has: 'report' },

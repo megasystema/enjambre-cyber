@@ -1,7 +1,8 @@
 // Minimal English/Spanish switch for the cybersecurity pages. t('key', {n: 3}) fills {n}.
 import { ref } from 'vue'
 
-const saved = typeof localStorage !== 'undefined' ? localStorage.getItem('cyber.lang') : null
+const fromUrl = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('lang') : null
+const saved = (fromUrl === 'en' || fromUrl === 'es') ? fromUrl : (typeof localStorage !== 'undefined' ? localStorage.getItem('cyber.lang') : null)
 export const lang = ref(saved === 'es' || saved === 'en' ? saved : (navigator.language || '').startsWith('es') ? 'es' : 'en')
 
 export function setLang(l) {
@@ -11,7 +12,7 @@ export function setLang(l) {
 
 const M = {
   en: {
-    brand: 'CYBER SWARM', home: 'Home', back: 'All assessments', language: 'Language',
+    brand: 'ENJAMBRE', home: 'Social simulation', back: 'All assessments', language: 'Language',
     simBanner: 'SIMULATION — every result is a model estimate on made-up dice, not a prediction. Nothing touches a real system.',
     homeTitle: 'Security assessments with an agent swarm',
     homeDesc: 'Upload documents that describe an organisation (systems, accounts, people, controls, response plan). The swarm builds a security graph, then attackers, defenders and staff play it out: attack paths, an incident drill, phishing risk by role, and a read-only code review.',
@@ -45,7 +46,7 @@ const M = {
     error: 'Error', none: 'none', yes: 'yes', no: 'no', close: 'Close', run: 'run',
   },
   es: {
-    brand: 'ENJAMBRE CIBER', home: 'Inicio', back: 'Todas las evaluaciones', language: 'Idioma',
+    brand: 'ENJAMBRE', home: 'Simulación social', back: 'Todas las evaluaciones', language: 'Idioma',
     simBanner: 'SIMULACIÓN — cada resultado es una estimación de un modelo con dados inventados, no una predicción. Nada toca un sistema real.',
     homeTitle: 'Evaluaciones de seguridad con un enjambre de agentes',
     homeDesc: 'Sube documentos que describan una organización (sistemas, cuentas, personas, controles, plan de respuesta). El enjambre arma un grafo de seguridad y luego atacantes, defensores y personal lo juegan: rutas de ataque, un simulacro de incidente, riesgo de phishing por rol y una revisión de código de solo lectura.',

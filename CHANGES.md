@@ -223,3 +223,19 @@ Working name: Cyber Swarm (the final name is still to be chosen). Plan: [docs/CY
 - Tested in the browser with the sample company: all four modes, the run viewer, chat, and Spanish (page and two
   translated reports with every number unchanged). Not tested in the browser: a new assessment from uploaded
   documents (it uses the same endpoints as `pipeline.py graph` and `prepare`).
+
+## Phase 9: Enjambre, ready for release (2026-12-14)
+
+- **New name and logo: Enjambre** (Spanish for "swarm"), "an AI agent swarm for cybersecurity tabletop
+  exercises". Logo files and the script that draws them are in `docs/brand/`.
+- The app opens on the Enjambre start page (`/` goes to `/cyber`). The original social-simulation mode moved to
+  `/social`; its pages say "Enjambre · Social sim" instead of MiroFish, and its two "MiroFish" phrases were
+  reworded. Browser tab: new title and icon.
+- Workspace links: `?tab=attack|drill|phish|review|chat` opens a tab, `?lang=en|es` picks the language.
+- New README in English and Spanish, with screenshots (`docs/screenshots/`). The MiroFish-Offline README is
+  kept as `docs/UPSTREAM-README.md`.
+- NOTICE names Enjambre and explains the remaining internal "mirofish" names; `.env.example` shows the tested
+  OpenAI setup.
+- Code review: the referee now drops AI claims of SQL injection on a line whose query is a fixed string with no
+  formatting (one AI reviewer had flagged `SELECT COUNT(*) FROM orders`). The sample web shop review is back to
+  its 9 planted problems and nothing else.
