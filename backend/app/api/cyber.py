@@ -285,3 +285,148 @@ def cyber_review_get(review_id):
         return jsonify({"success": False, "error": "Review not found"}), 404
     return jsonify({"success": True, "data": {"review_id": review_id, "findings": r["findings"],
                                               "markdown": r["markdown"]}})
+
+
+# ---------------------------------------------------------------- web page support (Phase 8)
+SAMPLE_DIR = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", "..", "..", "examples", "ferreteria-norte"))
+SAMPLE_QUESTION = "Which attack paths could reach the business's critical data and money?"
+
+
+@simulation_bp.route('/cyber/sample', methods=['POST'])
+def cyber_sample():
+    """Load the fictional sample company from its saved graph: no graph build, no AI cost."""
+    import json as _json
+    from ..models.project import ProjectManager, ProjectStatus
+    with open(os.path.join(SAMPLE_DIR, "sample-graph.json"), encoding="utf-8") as f:
+        graph = _json.load(f)
+    text = ""
+    for name in sorted(os.listdir(SAMPLE_DIR)):
+        if name[:2].isdigit() and name.endswith(".md"):
+            with open(os.path.join(SAMPLE_DIR, name), encoding="utf-8") as f:
+                text += f.read() + "\n\n"
+    project = ProjectManager.create_project("Ferreteria Norte SRL (sample)")
+    project.mode = "cyber"
+    project.simulation_requirement = SAMPLE_QUESTION
+    project.graph_id = "sample_ferreteria_norte"
+    project.status = ProjectStatus.GRAPH_COMPLETED
+    project.total_text_length = len(text)
+    ProjectManager.save_project(project)
+    ProjectManager.save_extracted_text(project.project_id, text)
+    manager = SimulationManager()
+    state = manager.create_simulation(project.project_id, project.graph_id, mode="cyber")
+    state = manager.prepare_cyber_simulation(state.simulation_id, SAMPLE_QUESTION, use_llm_for_profiles=False,
+                                             graph_data=graph)
+    return jsonify({"success": True, "data": {"simulation_id": state.simulation_id,
+                                              "project_id": project.project_id}})
+
+
+@simulation_bp.route('/cyber/list', methods=['GET'])
+def cyber_list():
+    from ..models.project import ProjectManager
+    manager = SimulationManager()
+    out = []
+    for s in manager.list_simulations():
+        if getattr(s, "mode", "social") != "cyber":
+            continue
+        d = manager._get_simulation_dir(s.simulation_id)
+        p = ProjectManager.get_project(s.project_id)
+        out.append({"simulation_id": s.simulation_id, "project_id": s.project_id,
+                    "name": p.name if p else s.project_id, "question": p.simulation_requirement if p else "",
+                    "status": s.status.value if hasattr(s.status, "value") else str(s.status),
+                    "created_at": s.created_at,
+                    "has": {k: os.path.exists(os.path.join(d, f)) for k, f in (
+                        ("batch", "cyber_results.json"), ("report", "cyber_report.json"),
+                        ("drill", "cyber_drill.json"), ("phishing", "cyber_phishing.json"))}})
+    out.sort(key=lambda x: x["created_at"] or "", reverse=True)
+    return jsonify({"success": True, "data": out})
+
+
+@simulation_bp.route('/<simulation_id>/cyber/overview', methods=['GET'])
+def cyber_overview(simulation_id):
+    """Everything the web page needs to draw the workspace: scenario, roster, world graph, what exists."""
+    manager, state, err = _cyber_sim(simulation_id)
+    if err:
+        return err
+    from ..models.project import ProjectManager
+    d = manager._get_simulation_dir(simulation_id)
+    world = runner.load_json(os.path.join(d, "cyber_world.json"))
+    roster = runner.load_json(os.path.join(d, "cyber_agents.json"))
+    config = runner.load_json(os.path.join(d, "cyber_config.json")) or {}
+    if not world or not roster:
+        return jsonify({"success": False, "error": "Prepare the simulation first"}), 400
+    p = ProjectManager.get_project(state.project_id)
+    nodes = [{"id": u, "name": e["name"], "type": e["type"],
+              "crown": u in world.get("crown_jewels", []), "entry": u in world.get("entry_points", [])}
+             for u, e in world["entities"].items()]
+    links = [{"source": l["source"], "target": l["target"], "type": l["type"]} for l in world["links"]
+             if l["source"] in world["entities"] and l["target"] in world["entities"]]
+    agents = [{k: a.get(k) for k in ("id", "team", "name", "archetype_label", "role_label", "goal", "persona",
+                                     "staffed", "gap", "skills", "habits", "security_training")}
+              for team in ("red", "blue", "staff") for a in roster.get(team, [])]
+    files = {k: os.path.exists(os.path.join(d, f)) for k, f in (
+        ("batch", "cyber_results.json"), ("report", "cyber_report.json"),
+        ("drill", "cyber_drill.json"), ("phishing", "cyber_phishing.json"))}
+    return jsonify({"success": True, "data": {
+        "simulation_id": simulation_id, "name": p.name if p else "", "question": config.get("scenario") or
+        (p.simulation_requirement if p else ""), "seed": config.get("seed"), "summary": config.get("summary"),
+        "safety_rules": config.get("safety_rules"), "agents": agents, "graph": {"nodes": nodes, "links": links},
+        "has": files, "running": runner.is_running(simulation_id)}})
+
+
+@simulation_bp.route('/cyber/translate', methods=['POST'])
+def cyber_translate():
+    """Translate a report (markdown) for the web page, checking that every number survives unchanged."""
+    import hashlib
+    import re as _re
+    data = request.get_json() or {}
+    md = data.get("markdown") or ""
+    lang = data.get("lang") or "es"
+    if lang not in ("es",):
+        return jsonify({"success": False, "error": "Only Spanish (es) is supported"}), 400
+    if not md or len(md) > 300_000:
+        return jsonify({"success": False, "error": "markdown is required (at most 300 000 characters)"}), 400
+    cache_dir = os.path.join(os.path.dirname(SimulationManager.SIMULATION_DATA_DIR), "cyber_translations")
+    os.makedirs(cache_dir, exist_ok=True)
+    key = hashlib.sha256((lang + "\n" + md).encode("utf-8")).hexdigest()[:32]
+    cached = os.path.join(cache_dir, key + ".md")
+    if os.path.exists(cached):
+        with open(cached, encoding="utf-8") as f:
+            return jsonify({"success": True, "data": {"markdown": f.read(), "cached": True}})
+    from ..utils.llm_client import LLMClient
+    llm = LLMClient()
+    num = _re.compile(r"\d+(?:[.,]\d+)?")
+    parts, cur = [], ""
+    for block in _re.split(r"(?m)^(?=## )", md):
+        if cur and len(cur) + len(block) > 6000:
+            parts.append(cur)
+            cur = ""
+        cur += block
+    if cur:
+        parts.append(cur)
+    system = ("Translate this cybersecurity report from English to Spanish (neutral Latin American). Keep the "
+              "markdown exactly: headings, tables (same number of columns), lists, links, code blocks. Do not "
+              "translate: code inside backticks, file names, ATT&CK and CWE ids, agent ids like red-1, the word "
+              "SIMULATION, email addresses, names of systems in the tables if they are proper names. Keep every "
+              "number exactly as written (do not change decimal points). Reply with the translation only.")
+    out, kept_english = [], 0
+    for part in parts:
+        done = None
+        for _ in range(2):
+            t = llm.chat(messages=[{"role": "system", "content": system}, {"role": "user", "content": part}],
+                         temperature=0.0, max_tokens=4000)
+            t = _re.sub(r"^```(?:markdown)?\n|\n```$", "", t.strip())
+            if sorted(num.findall(t)) == sorted(num.findall(part)):
+                done = t
+                break
+        if done is None:
+            kept_english += 1
+            done = part
+        out.append(done)
+    result = "\n".join(out)
+    if kept_english:
+        result = (f"> Nota: {kept_english} sección(es) se dejaron en inglés porque la traducción cambiaba algún "
+                  "número.\n\n") + result
+    else:
+        with open(cached, "w", encoding="utf-8") as f:
+            f.write(result)
+    return jsonify({"success": True, "data": {"markdown": result, "cached": False, "kept_english": kept_english}})

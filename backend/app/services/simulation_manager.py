@@ -501,6 +501,7 @@ class SimulationManager:
         progress_callback: Optional[callable] = None,
         storage: 'GraphStorage' = None,
         seed: Optional[int] = None,
+        graph_data: Optional[Dict[str, Any]] = None,
     ) -> SimulationState:
         """
         Prepare a cyber-mode simulation (Phase 2): build the world model from the security
@@ -515,8 +516,8 @@ class SimulationManager:
         state = self._load_simulation_state(simulation_id)
         if not state:
             raise ValueError(f"Simulation does not exist: {simulation_id}")
-        if not storage:
-            raise ValueError("storage (GraphStorage) is required for prepare_cyber_simulation")
+        if not storage and graph_data is None:
+            raise ValueError("storage (GraphStorage) or graph_data is required for prepare_cyber_simulation")
 
         def report(stage, progress, message, **kwargs):
             if progress_callback:
@@ -528,7 +529,7 @@ class SimulationManager:
             sim_dir = self._get_simulation_dir(simulation_id)
 
             report("reading", 0, "Reading the security graph...")
-            world = build_world(storage.get_graph_data(state.graph_id))
+            world = build_world(graph_data if graph_data is not None else storage.get_graph_data(state.graph_id))
             state.entities_count = world["stats"]["entities"]
             state.entity_types = sorted(world["stats"]["types"].keys())
             report("reading", 100, f"Completed, {state.entities_count} entities",

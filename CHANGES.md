@@ -200,3 +200,26 @@ Working name: Cyber Swarm (the final name is still to be chosen). Plan: [docs/CY
   URL, query or JSON body were joined into folder paths unchecked, so an id containing "../" could read, create
   or delete folders outside the data folder (the backend listens on every interface by default). Every id is
   now checked before a view runs (letters, digits, "_" and "-" only), and the three folder helpers check again.
+
+## Phase 8: web page and Spanish (2026-12-14)
+
+- **Cyber pages** (`/cyber`, `/cyber/<simulation>`), linked from the home page, in English and Spanish (switch in
+  the top bar, remembered in the browser; `frontend/src/i18n.js`):
+  - start page: load the sample company in a few seconds from its saved graph (no graph build, no AI cost), or
+    start a new assessment from documents (graph build, then agents); list of assessments;
+  - workspace with a tab per mode: overview (attackers, defenders with their gaps, staff, the security graph),
+    A attack and defense (run a batch with a progress bar, results, the report), D incident drill, C phishing,
+    B code review (folder under `CYBER_REVIEW_ROOTS`, or the sample web shop), and chat with the analyst or any
+    agent;
+  - **timeline and attack-graph views** of any run: step through or play the events; the graph shows what the
+    attacker holds, what was contained and the current target;
+  - AI cost is asked before LLM batches and large code reviews (the server's estimate is shown).
+- **Reports in Spanish:** any report can be shown in Spanish. The AI translates it section by section and a
+  section is kept in English if any number changed; translations are cached.
+- Reports render with a small markdown renderer that escapes everything first (`frontend/src/utils_markdown.js`).
+- New endpoints: `POST /api/simulation/cyber/sample`, `GET /api/simulation/cyber/list`,
+  `GET /api/simulation/<id>/cyber/overview`, `POST /api/simulation/cyber/translate`. `prepare_cyber_simulation`
+  can take a saved graph instead of reading Neo4j.
+- Tested in the browser with the sample company: all four modes, the run viewer, chat, and Spanish (page and two
+  translated reports with every number unchanged). Not tested in the browser: a new assessment from uploaded
+  documents (it uses the same endpoints as `pipeline.py graph` and `prepare`).

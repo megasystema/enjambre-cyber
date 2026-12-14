@@ -5,6 +5,8 @@ import SimulationView from '../views/SimulationView.vue'
 import SimulationRunView from '../views/SimulationRunView.vue'
 import ReportView from '../views/ReportView.vue'
 import InteractionView from '../views/InteractionView.vue'
+import CyberHome from '../views/CyberHome.vue'
+import CyberWorkspace from '../views/CyberWorkspace.vue'
 
 const routes = [
   {
@@ -34,6 +36,17 @@ const routes = [
     path: '/report/:reportId',
     name: 'Report',
     component: ReportView,
+    props: true
+  },
+  {
+    path: '/cyber',
+    name: 'CyberHome',
+    component: CyberHome
+  },
+  {
+    path: '/cyber/:simulationId',
+    name: 'CyberWorkspace',
+    component: CyberWorkspace,
     props: true
   },
   {

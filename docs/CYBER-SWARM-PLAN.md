@@ -1,6 +1,6 @@
 # Cyber Swarm: plan for a cybersecurity fork of MiroFish-Offline
 
-Status: Phases 0-7 done (2026-12-14). See CHANGES.md.
+Status: Phases 0-8 done (2026-12-14). See CHANGES.md.
 Working name: **Cyber Swarm**. Pick the final name before publishing; it must not use "MiroFish".
 
 ## Goal

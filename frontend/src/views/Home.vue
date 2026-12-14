@@ -4,6 +4,7 @@
     <nav class="navbar" :style="s.navbar">
       <div class="nav-brand" :style="s.navBrand">MIROFISH OFFLINE</div>
       <div class="nav-links" :style="s.navLinks">
+        <router-link to="/cyber" :style="{ ...s.githubLink, marginRight: '24px', color: '#FF4500' }">Cyber swarm / Enjambre ciber →</router-link>
         <a href="https://github.com/nikmcfly/MiroFish-Offline" target="_blank" class="github-link" :style="s.githubLink">
           Visit our Github <span>↗</span>
         </a>

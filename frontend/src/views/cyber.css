@@ -1,0 +1,81 @@
+/* Cybersecurity pages. Plain CSS file (see Home.css for why styles live outside the .vue files). */
+.cy { min-height: 100vh; background: #fff; color: #000; font-family: 'Space Grotesk', system-ui, sans-serif; }
+.cy-nav { height: 56px; background: #000; color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 32px; gap: 16px; }
+.cy-brand { font-family: 'JetBrains Mono', monospace; font-weight: 800; letter-spacing: 1px; cursor: pointer; }
+.cy-nav a, .cy-nav button.link { color: #fff; text-decoration: none; font-family: 'JetBrains Mono', monospace; font-size: .85rem; background: none; border: 0; cursor: pointer; }
+.cy-lang { display: flex; gap: 4px; align-items: center; font-family: 'JetBrains Mono', monospace; font-size: .8rem; }
+.cy-lang button { background: transparent; color: #aaa; border: 1px solid #444; padding: 3px 8px; cursor: pointer; font: inherit; }
+.cy-lang button.on { color: #000; background: #fff; border-color: #fff; }
+.cy-banner { background: #FF4500; color: #fff; font-family: 'JetBrains Mono', monospace; font-size: .78rem; padding: 6px 32px; }
+.cy-main { max-width: 1280px; margin: 0 auto; padding: 32px; }
+.cy h1 { font-size: 2.2rem; line-height: 1.15; margin-bottom: 12px; }
+.cy h2 { font-size: 1.3rem; margin: 18px 0 10px; }
+.cy h3 { font-size: 1.05rem; margin: 14px 0 8px; }
+.cy p.lead { color: #333; max-width: 820px; line-height: 1.55; margin-bottom: 18px; }
+.cy .muted { color: #666; font-size: .85rem; }
+.cy .mono { font-family: 'JetBrains Mono', monospace; }
+.cy-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.cy-card { border: 1px solid #000; padding: 18px; background: #fff; }
+.cy-card.dark { background: #000; color: #fff; }
+.cy-btn { background: #000; color: #fff; border: 1px solid #000; padding: 10px 16px; font-family: 'JetBrains Mono', monospace; font-size: .85rem; cursor: pointer; }
+.cy-btn:hover { background: #FF4500; border-color: #FF4500; }
+.cy-btn:disabled { background: #999; border-color: #999; cursor: not-allowed; }
+.cy-btn.ghost { background: #fff; color: #000; }
+.cy-btn.ghost:hover { background: #000; color: #fff; }
+.cy-btn.orange { background: #FF4500; border-color: #FF4500; }
+.cy-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; font-size: .85rem; }
+.cy-field input[type=text], .cy-field input[type=number], .cy-field textarea, .cy-field select { border: 1px solid #000; padding: 8px; font: inherit; font-size: .9rem; }
+.cy-row { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+.cy-check { display: flex; align-items: center; gap: 6px; font-size: .85rem; margin-bottom: 10px; }
+.cy-tabs { display: flex; gap: 0; border-bottom: 2px solid #000; margin: 18px 0 20px; flex-wrap: wrap; }
+.cy-tabs button { background: #fff; border: 0; padding: 10px 16px; font-family: 'JetBrains Mono', monospace; font-size: .85rem; cursor: pointer; border-bottom: 4px solid transparent; }
+.cy-tabs button.on { border-bottom-color: #FF4500; font-weight: 700; }
+.cy-tabs button .dot { display: inline-block; width: 6px; height: 6px; background: #1a7f37; border-radius: 50%; margin-left: 6px; vertical-align: middle; }
+.cy-list .item { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #ddd; padding: 10px 0; gap: 12px; }
+.cy-tag { display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: .7rem; border: 1px solid #000; padding: 1px 6px; margin-right: 4px; }
+.cy-tag.red { border-color: #c62828; color: #c62828; }
+.cy-tag.blue { border-color: #1565c0; color: #1565c0; }
+.cy-tag.green { border-color: #1a7f37; color: #1a7f37; }
+.cy-tag.orange { border-color: #FF4500; color: #FF4500; }
+.cy-err { border: 1px solid #c62828; color: #c62828; padding: 10px; margin: 10px 0; font-size: .9rem; }
+.cy-progress { height: 8px; background: #eee; margin: 8px 0; }
+.cy-progress > div { height: 100%; background: #FF4500; transition: width .3s; }
+.cy-stat { font-size: 2rem; font-weight: 800; }
+.cy-agents { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.cy-agent { border: 1px solid #ddd; padding: 10px; font-size: .85rem; }
+.cy-agent.red { border-left: 4px solid #c62828; } .cy-agent.blue { border-left: 4px solid #1565c0; } .cy-agent.staff { border-left: 4px solid #777; }
+.cy-agent .gap { color: #c62828; font-size: .8rem; margin-top: 4px; }
+.cy-graph { border: 1px solid #000; height: 520px; position: relative; background: #fafafa; }
+.cy-graph svg { width: 100%; height: 100%; }
+.cy-graph .legend { position: absolute; left: 8px; bottom: 6px; font-size: .72rem; background: rgba(255,255,255,.85); padding: 4px 6px; }
+.cy-graph .legend span { display: inline-block; width: 10px; height: 10px; margin: 0 4px 0 10px; vertical-align: middle; }
+.cy-split { display: grid; grid-template-columns: 420px 1fr; gap: 16px; }
+.cy-timeline { border: 1px solid #000; height: 520px; overflow: auto; font-size: .8rem; }
+.cy-timeline .ev { padding: 6px 8px; border-bottom: 1px solid #eee; cursor: pointer; display: grid; grid-template-columns: 70px 1fr; gap: 6px; }
+.cy-timeline .ev.on { background: #fff3ee; }
+.cy-timeline .ev.future { opacity: .35; }
+.cy-timeline .ev .t { font-family: 'JetBrains Mono', monospace; color: #666; }
+.cy-timeline .ev.red .who { color: #c62828; } .cy-timeline .ev.blue .who { color: #1565c0; }
+.cy-chat { border: 1px solid #000; display: flex; flex-direction: column; height: 560px; }
+.cy-chat .msgs { flex: 1; overflow: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.cy-chat .msg { max-width: 80%; padding: 8px 12px; line-height: 1.45; font-size: .9rem; white-space: pre-wrap; }
+.cy-chat .msg.user { align-self: flex-end; background: #000; color: #fff; }
+.cy-chat .msg.assistant { align-self: flex-start; background: #f1f1f1; }
+.cy-chat form { display: flex; border-top: 1px solid #000; }
+.cy-chat form input { flex: 1; border: 0; padding: 12px; font: inherit; }
+/* rendered reports */
+.md { line-height: 1.55; font-size: .92rem; }
+.md h1 { font-size: 1.6rem; margin: 6px 0 12px; } .md h2 { font-size: 1.25rem; margin: 22px 0 8px; border-bottom: 1px solid #000; padding-bottom: 4px; }
+.md h3 { font-size: 1.05rem; margin: 16px 0 6px; } .md h4 { margin: 12px 0 4px; }
+.md p { margin: 8px 0; } .md ul, .md ol { margin: 8px 0 8px 22px; }
+.md blockquote { border-left: 4px solid #FF4500; background: #fff3ee; padding: 8px 12px; margin: 10px 0; }
+.md code { font-family: 'JetBrains Mono', monospace; background: #f1f1f1; padding: 0 3px; font-size: .85em; }
+.md pre { background: #111; color: #eee; padding: 12px; overflow: auto; margin: 10px 0; }
+.md pre code { background: none; color: inherit; }
+.md .md-table { overflow-x: auto; margin: 10px 0; }
+.md table { border-collapse: collapse; font-size: .85rem; }
+.md th, .md td { border: 1px solid #ccc; padding: 5px 8px; text-align: left; vertical-align: top; }
+.md th { background: #000; color: #fff; }
+.md a { color: #FF4500; }
+.cy-report-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
+@media (max-width: 900px) { .cy-grid2, .cy-split { grid-template-columns: 1fr; } }
