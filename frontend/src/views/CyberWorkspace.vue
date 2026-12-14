@@ -1,7 +1,7 @@
 <template>
   <div class="cy">
     <nav class="cy-nav">
-      <span class="cy-brand" @click="$router.push('/cyber')"><img src="/enjambre-mark-dark.svg" alt="" class="cy-logo" />{{ t('brand') }}</span>
+      <span class="cy-brand" @click="$router.push('/cyber')"><img src="/enjambre-favicon-dark.svg" alt="" class="cy-logo" />{{ t('brand') }}</span>
       <div style="display:flex;gap:18px;align-items:center">
         <router-link to="/cyber">← {{ t('back') }}</router-link>
         <LangSwitch />

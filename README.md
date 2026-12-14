@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./docs/brand/enjambre-logo.png" alt="Enjambre" width="460"/>
+<img src="./docs/brand/enjambre-logo.png" alt="Enjambre" width="520"/>
 
 **An AI agent swarm for cybersecurity tabletop exercises.**
 

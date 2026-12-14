@@ -1,7 +1,7 @@
 /* Cybersecurity pages. Plain CSS file (see Home.css for why styles live outside the .vue files). */
 .cy { min-height: 100vh; background: #fff; color: #000; font-family: 'Space Grotesk', system-ui, sans-serif; }
 .cy-nav { height: 56px; background: #000; color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 32px; gap: 16px; }
-.cy-logo { height: 26px; width: 26px; vertical-align: middle; margin-right: 10px; margin-top: -4px; }
+.cy-logo { height: 34px; width: 34px; vertical-align: middle; margin-right: 12px; margin-top: -6px; }
 .cy-brand { font-family: 'JetBrains Mono', monospace; font-weight: 800; letter-spacing: 1px; cursor: pointer; }
 .cy-nav a, .cy-nav button.link { color: #fff; text-decoration: none; font-family: 'JetBrains Mono', monospace; font-size: .85rem; background: none; border: 0; cursor: pointer; }
 .cy-lang { display: flex; gap: 4px; align-items: center; font-family: 'JetBrains Mono', monospace; font-size: .8rem; }

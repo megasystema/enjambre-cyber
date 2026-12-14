@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./docs/brand/enjambre-logo.png" alt="Enjambre" width="460"/>
+<img src="./docs/brand/enjambre-logo.png" alt="Enjambre" width="520"/>
 
 **Un enjambre de agentes de IA para ejercicios de ciberseguridad de mesa.**
 
