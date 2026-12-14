@@ -82,10 +82,28 @@ def cmd_graph(a):
 
 
 def cmd_prepare(a):
-    sid = call("POST", "/api/simulation/create", {"project_id": a.project})["data"]["simulation_id"]
-    tid = call("POST", "/api/simulation/prepare", {"simulation_id": sid})["data"].get("task_id")
-    wait(lambda: call("POST", "/api/simulation/prepare/status", {"task_id": tid, "simulation_id": sid})["data"],
-         lambda s: s.get("status") in ("completed", "failed") or s.get("already_prepared"), label="prepare")
+    sim = call("POST", "/api/simulation/create", {"project_id": a.project})["data"]
+    sid = sim["simulation_id"]
+    body = {"simulation_id": sid, "use_llm_for_profiles": not a.no_llm}
+    if a.seed is not None:
+        body["seed"] = a.seed
+    tid = call("POST", "/api/simulation/prepare", body)["data"].get("task_id")
+    s = wait(lambda: call("POST", "/api/simulation/prepare/status", {"task_id": tid, "simulation_id": sid})["data"],
+             lambda s: s.get("status") in ("completed", "failed") or s.get("already_prepared"), label="prepare")
+    if s.get("status") == "failed":
+        sys.exit(f"prepare failed: {s.get('error') or s.get('message')}")
+    if sim.get("mode") == "cyber":
+        agents = call("GET", f"/api/simulation/{sid}/profiles")["data"]["profiles"]
+        print("simulation", sid, "agents", len(agents))
+        for ag in agents:
+            label = ag.get("archetype_label") or ag.get("role_label") or ag["team"]
+            gap = "" if ag.get("staffed", True) else "  << GAP"
+            print(f'  {ag["id"]:9} {label:22} {ag["name"]}{gap}')
+            if ag.get("persona"):
+                print(f'            {ag["persona"]}')
+            for mv in ag.get("first_moves", []):
+                print(f'            -> {mv["id"]} {mv["name"]} on {mv["target"]}')
+        return
     c = call("GET", f"/api/simulation/{sid}/config")["data"]
     print("simulation", sid, "agents", len(c.get("agent_configs", [])))
 
@@ -119,6 +137,8 @@ def main():
     g.add_argument("files", nargs="+")
     p = sub.add_parser("prepare")
     p.add_argument("--project", required=True)
+    p.add_argument("--seed", type=int)
+    p.add_argument("--no-llm", action="store_true", help="cyber mode: rule-based agents only, no LLM personas")
     r = sub.add_parser("run")
     r.add_argument("--simulation", required=True)
     r.add_argument("--rounds", type=int, required=True)

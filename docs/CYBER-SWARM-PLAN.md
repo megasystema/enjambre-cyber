@@ -1,6 +1,6 @@
 # Cyber Swarm: plan for a cybersecurity fork of MiroFish-Offline
 
-Status: Phase 0 and Phase 1 done (2026-12-13). See CHANGES.md.
+Status: Phases 0-2 done (2026-12-14). See CHANGES.md.
 Working name: **Cyber Swarm**. Pick the final name before publishing; it must not use "MiroFish".
 
 ## Goal
@@ -50,7 +50,7 @@ Links: CONNECTS_TO, RUNS_ON, STORES, HAS_ACCESS_TO, PROTECTED_BY, EXPOSED_TO, HA
 MONITORED_BY, OWNS.
 
 ### Agents
-- **Red team:** opportunist, ransomware crew, malicious insider, targeted group. Each has skills, goals,
+- **Red team:** opportunist, payment fraudster, ransomware crew, malicious insider, targeted group. Each has skills, goals,
   patience and how much noise it accepts.
 - **Blue team:** SOC analyst, sysadmin, developer, incident lead, manager who approves changes.
 - **Staff (mode C):** roles with different habits, workload and training level.

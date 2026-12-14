@@ -1,0 +1,2226 @@
+{
+ "note": "Security graph built from the fictional Ferreteria Norte documents with gpt-4o-mini (Phase 1). For offline tests.",
+ "graph_id": "sample-ferreteria-norte",
+ "nodes": [
+  {
+   "uuid": "eafa4419-fc4c-419b-bd08-05173f1954fa",
+   "name": "Ferreteria Norte SRL",
+   "labels": [
+    "Organization"
+   ],
+   "summary": "Ferreteria Norte SRL (Organization)",
+   "attributes": {
+    "org_role": "vendor"
+   }
+  },
+  {
+   "uuid": "ec45a8f4-9a52-4903-be61-28ddb0004e62",
+   "name": "Owner",
+   "labels": [
+    "Person"
+   ],
+   "summary": "Owner (Person)",
+   "attributes": {
+    "role": "Owner",
+    "security_training": "None"
+   }
+  },
+  {
+   "uuid": "e283973a-ccd5-453d-8271-a26f54d2dec3",
+   "name": "IT Contractor",
+   "labels": [
+    "Person"
+   ],
+   "summary": "IT Contractor (Person)",
+   "attributes": {
+    "role": "IT Contractor",
+    "security_training": "Regular"
+   }
+  },
+  {
+   "uuid": "1df0ed55-f598-441c-ae50-2c4abe36d3d9",
+   "name": "Router",
+   "labels": [
+    "Asset"
+   ],
+   "summary": "Router (Asset)",
+   "attributes": {
+    "asset_kind": "router",
+    "criticality": null,
+    "operating_system": null
+   }
+  },
+  {
+   "uuid": "b68be659-4a54-4b60-a944-61e5256a91f7",
+   "name": "Accounting PC",
+   "labels": [
+    "Asset"
+   ],
+   "summary": "Accounting PC (Asset)",
+   "attributes": {
+    "asset_kind": "PC",
+    "criticality": "Critical",
+    "operating_system": "Windows 10"
+   }
+  },
+  {
+   "uuid": "62661e6c-6c82-410c-ae4a-40d42b431e6c",
+   "name": "Office LAN",
+   "labels": [
+    "TrustBoundary"
+   ],
+   "summary": "Office LAN (TrustBoundary)",
+   "attributes": {
+    "zone_kind": "office LAN"
+   }
+  },
+  {
+   "uuid": "ade07ad4-6c9d-4ee6-8c5e-38fe31152013",
+   "name": "Guest Wi-Fi",
+   "labels": [
+    "TrustBoundary"
+   ],
+   "summary": "Guest Wi-Fi (TrustBoundary)",
+   "attributes": {
+    "zone_kind": "guest Wi-Fi"
+   }
+  },
+  {
+   "uuid": "1c02cf93-5947-4430-b0af-4068f4576c21",
+   "name": "POS terminals",
+   "labels": [
+    "Asset"
+   ],
+   "summary": "POS terminals (Asset)",
+   "attributes": {
+    "asset_kind": "point-of-sale terminal",
+    "criticality": "High",
+    "operating_system": "Windows 10 IoT"
+   }
+  },
+  {
+   "uuid": "dd99d78e-f1fc-4162-b486-72c66e5fccfb",
+   "name": "NAS",
+   "labels": [
+    "Asset"
+   ],
+   "summary": "NAS (Asset)",
+   "attributes": {
+    "asset_kind": "NAS",
+    "criticality": "High"
+   }
+  },
+  {
+   "uuid": "b3d914f0-f9e5-4ec9-a9e7-bd941a607ba7",
+   "name": "Office PCs",
+   "labels": [
+    "Asset"
+   ],
+   "summary": "Office PCs (Asset)",
+   "attributes": {
+    "asset_kind": "PC",
+    "criticality": null,
+    "operating_system": null
+   }
+  },
+  {
+   "uuid": "253274fe-de66-4d5a-b676-a61fd3012fb0",
+   "name": "Owner's laptop",
+   "labels": [
+    "Asset"
+   ],
+   "summary": "Owner's laptop (Asset)",
+   "attributes": {
+    "asset_kind": "laptop",
+    "criticality": "Medium",
+    "operating_system": "Windows 11"
+   }
+  },
+  {
+   "uuid": "b27e72a2-d5f2-4aca-87a3-9f9b3fd4f903",
+   "name": "Factory password",
+   "labels": [
+    "Weakness"
+   ],
+   "summary": "Factory password (Weakness)",
+   "attributes": {
+    "cwe_id": "256",
+    "details": "Shared admin account has the same password on every office PC, POS terminals, and NAS.",
+    "severity": "high"
+   }
+  },
+  {
+   "uuid": "22f44cbe-d22d-4eb4-a7b5-753c1310679b",
+   "name": "RDP open to internet",
+   "labels": [
+    "Weakness"
+   ],
+   "summary": "RDP open to internet (Weakness)",
+   "attributes": {
+    "cwe_id": "0",
+    "details": "RDP open to internet",
+    "severity": "high"
+   }
+  },
+  {
+   "uuid": "3d629258-88ec-4b4c-b04f-35e3cce3e476",
+   "name": "Guest Wi-Fi not separated",
+   "labels": [
+    "Weakness"
+   ],
+   "summary": "Guest Wi-Fi not separated (Weakness)",
+   "attributes": {
+    "cwe_id": "0",
+    "details": "Guest Wi-Fi not separated",
+    "severity": "medium"
+   }
+  },
+  {
+   "uuid": "f811b582-7b4b-4f23-8ee5-2ce93de9295a",
+   "name": "Internet",
+   "labels": [
+    "TrustBoundary"
+   ],
+   "summary": "Internet (TrustBoundary)",
+   "attributes": {
+    "zone_kind": "internet"
+   }
+  },
+  {
+   "uuid": "f2fa4b51-da33-4bd0-b546-8fad816ab898",
+   "name": "Accountant",
+   "labels": [
+    "Person"
+   ],
+   "summary": "Accountant (Person)",
+   "attributes": {
+    "role": "Accountant",
+    "security_training": "None"
+   }
+  },
+  {
+   "uuid": "04d11fa9-e4fc-4aa8-859e-1541a4b62b14",
+   "name": "Warehouse PC",
+   "labels": [
+    "Asset"
+   ],
+   "summary": "Warehouse PC (Asset)",
+   "attributes": {
+    "asset_kind": "PC",
+    "criticality": "Medium",
+    "operating_system": "Windows 7"
+   }
+  },
+  {
+   "uuid": "79f7fc81-3760-433a-a616-10e435bba059",
+   "name": "Web server",
+   "labels": [
+    "Asset"
+   ],
+   "summary": "Web server (Asset)",
+   "attributes": {
+    "asset_kind": "cloud VM",
+    "criticality": "High"
+   }
+  },
+  {
+   "uuid": "4a372c55-5942-47e5-848c-bc062fcd8209",
+   "name": "Web shop",
+   "labels": [
+    "Service"
+   ],
+   "summary": "Web shop (Service)",
+   "attributes": {
+    "auth_method": "password",
+    "exposure": "internet",
+    "protocol": "HTTPS"
+   }
+  },
+  {
+   "uuid": "543860af-ddff-484f-b72e-e83792a43601",
+   "name": "Remote Desktop (RDP)",
+   "labels": [
+    "Service"
+   ],
+   "summary": "Remote Desktop (RDP) (Service)",
+   "attributes": {
+    "auth_method": "password",
+    "exposure": "internet",
+    "protocol": "RDP"
+   }
+  },
+  {
+   "uuid": "1cbf2dad-1e88-4d17-b189-0d8ede79f7c7",
+   "name": "Office email",
+   "labels": [
+    "Service"
+   ],
+   "summary": "Office email (Service)",
+   "attributes": {
+    "exposure": "internal",
+    "mfa": "no"
+   }
+  },
+  {
+   "uuid": "f27f87d7-50f3-4f4f-bfef-ffe082d94a6f",
+   "name": "Accounting software",
+   "labels": [
+    "Service"
+   ],
+   "summary": "Accounting software (Service)",
+   "attributes": {
+    "exposure": "internal"
+   }
+  },
+  {
+   "uuid": "6263a797-3c7d-48e8-b498-aaeb55f609e7",
+   "name": "Quick Quote plugin SQL injection",
+   "labels": [
+    "Weakness"
+   ],
+   "summary": "Quick Quote plugin SQL injection (Weakness)",
+   "attributes": {
+    "cwe_id": "0",
+    "details": "Quick Quote plugin SQL injection",
+    "severity": "high"
+   }
+  },
+  {
+   "uuid": "974c5429-f5f0-4a6f-a629-5a1dbbcf4bc7",
+   "name": "No MFA on Remote Desktop",
+   "labels": [
+    "Weakness"
+   ],
+   "summary": "No MFA on Remote Desktop (Weakness)",
+   "attributes": {
+    "cwe_id": "0",
+    "details": "No MFA on Remote Desktop",
+    "severity": "high"
+   }
+  },
+  {
+   "uuid": "652fbc35-8ffa-4d98-af65-82973e124de3",
+   "name": "No MFA on Office email",
+   "labels": [
+    "Weakness"
+   ],
+   "summary": "No MFA on Office email (Weakness)",
+   "attributes": {
+    "cwe_id": "0",
+    "details": "No MFA on Office email",
+    "severity": "high"
+   }
+  },
+  {
+   "uuid": "9abe31ed-bdc9-4033-96f3-c071cc16205d",
+   "name": "Accounting software on Accounting PC",
+   "labels": [
+    "Weakness"
+   ],
+   "summary": "Accounting software on Accounting PC (Weakness)",
+   "attributes": {
+    "cwe_id": "0",
+    "details": "Accounting software on Accounting PC",
+    "severity": "medium"
+   }
+  },
+  {
+   "uuid": "d3fe5463-779d-4ddf-b1e8-ded9e4141b80",
+   "name": "Router factory password",
+   "labels": [
+    "Weakness"
+   ],
+   "summary": "Router factory password (Weakness)",
+   "attributes": {
+    "cwe_id": "factory password",
+    "details": "Router's admin page still uses the factory password.",
+    "severity": "high"
+   }
+  },
+  {
+   "uuid": "aa6321b5-fa14-4ead-9900-53723bc34ed5",
+   "name": "Customer orders database",
+   "labels": [
+    "DataStore"
+   ],
+   "summary": "Customer orders database (DataStore)",
+   "attributes": {
+    "data_kind": "database",
+    "sensitivity": "confidential"
+   }
+  },
+  {
+   "uuid": "80bd04a3-e9ea-4336-a908-2286dce90aec",
+   "name": "Accounting data",
+   "labels": [
+    "DataStore"
+   ],
+   "summary": "Accounting data (DataStore)",
+   "attributes": {
+    "data_kind": "database",
+    "sensitivity": "restricted"
+   }
+  },
+  {
+   "uuid": "876f635a-5bff-4d95-a830-1eab89e23b75",
+   "name": "Payroll spreadsheet",
+   "labels": [
+    "DataStore"
+   ],
+   "summary": "Payroll spreadsheet (DataStore)",
+   "attributes": {
+    "data_kind": "spreadsheet",
+    "sensitivity": "restricted"
+   }
+  },
+  {
+   "uuid": "1d53875a-e14f-439f-a996-a5d8b8fef039",
+   "name": "Supplier price lists",
+   "labels": [
+    "DataStore"
+   ],
+   "summary": "Supplier price lists (DataStore)",
+   "attributes": {
+    "data_kind": "file share",
+    "sensitivity": "internal"
+   }
+  },
+  {
+   "uuid": "18e8cbae-9264-4021-9897-f3ec706fc079",
+   "name": "Nightly backups",
+   "labels": [
+    "DataStore"
+   ],
+   "summary": "Nightly backups (DataStore)",
+   "attributes": {
+    "control_kind": "backups",
+    "coverage": "copies Accounting PC, shared folders, web shop export every night"
+   }
+  },
+  {
+   "uuid": "f29a4534-4a3a-41c5-aa8b-5ed35b90e314",
+   "name": "Payment Provider",
+   "labels": [
+    "Organization"
+   ],
+   "summary": "Payment Provider (Organization)",
+   "attributes": {
+    "org_role": "vendor"
+   }
+  },
+  {
+   "uuid": "7d60a963-9723-425f-a9dd-dca7203f380e",
+   "name": "Shared admin account",
+   "labels": [
+    "Account"
+   ],
+   "summary": "Shared admin account (Account)",
+   "attributes": {
+    "mfa": "no",
+    "privilege": "admin",
+    "shared": "yes"
+   }
+  },
+  {
+   "uuid": "6688fc54-f79f-438e-83e5-0ed568d0f5d6",
+   "name": "Accountant's RDP account",
+   "labels": [
+    "Account"
+   ],
+   "summary": "Accountant's RDP account (Account)",
+   "attributes": {
+    "mfa": "no",
+    "privilege": "user",
+    "shared": "no"
+   }
+  },
+  {
+   "uuid": "54f2d8bb-7b06-48b9-bfa1-e860831ee445",
+   "name": "Web shop admin account",
+   "labels": [
+    "Account"
+   ],
+   "summary": "Web shop admin account (Account)",
+   "attributes": {
+    "mfa": "no",
+    "privilege": "admin",
+    "shared": "no"
+   }
+  },
+  {
+   "uuid": "9bbaef87-7589-4585-a184-aeef9cc721f1",
+   "name": "Email accounts",
+   "labels": [
+    "Account"
+   ],
+   "summary": "Email accounts (Account)",
+   "attributes": {
+    "mfa": "no",
+    "privilege": "user",
+    "shared": "no"
+   }
+  },
+  {
+   "uuid": "2298cbda-e88f-48bc-94a7-7e9b7be7c46f",
+   "name": "Hosting control panel account",
+   "labels": [
+    "Account"
+   ],
+   "summary": "Hosting control panel account (Account)",
+   "attributes": {
+    "mfa": "no",
+    "privilege": "owner",
+    "shared": "no"
+   }
+  },
+  {
+   "uuid": "214ea4ca-da92-4707-b98c-5af1837b55fc",
+   "name": "Shop Manager",
+   "labels": [
+    "Person"
+   ],
+   "summary": "Shop Manager (Person)",
+   "attributes": {
+    "role": "Shop Manager",
+    "security_training": "Basic"
+   }
+  },
+  {
+   "uuid": "30a505fa-2d8e-4d2d-8aa8-561978a1cff9",
+   "name": "Cashiers (4)",
+   "labels": [
+    "Person"
+   ],
+   "summary": "Cashiers (4) (Person)",
+   "attributes": {}
+  },
+  {
+   "uuid": "9448c0c9-7cff-4d8c-ac66-8371c8c77d1a",
+   "name": "Warehouse Clerk",
+   "labels": [
+    "Person"
+   ],
+   "summary": "Warehouse Clerk (Person)",
+   "attributes": {}
+  },
+  {
+   "uuid": "4ce0677e-813e-4218-9596-9955d702f824",
+   "name": "TeamViewer",
+   "labels": [
+    "Service"
+   ],
+   "summary": "TeamViewer (Service)",
+   "attributes": {}
+  },
+  {
+   "uuid": "598fdbae-2e60-4e86-a635-b92339b746b1",
+   "name": "No MFA on Shared admin account",
+   "labels": [
+    "Weakness"
+   ],
+   "summary": "No MFA on Shared admin account (Weakness)",
+   "attributes": {
+    "cwe_id": "522",
+    "details": "Shared admin account does not have MFA.",
+    "severity": "high"
+   }
+  },
+  {
+   "uuid": "ff58fd86-c35c-4c7c-aa77-cf57d8b6770e",
+   "name": "No MFA on Accountant's RDP account",
+   "labels": [
+    "Weakness"
+   ],
+   "summary": "No MFA on Accountant's RDP account (Weakness)",
+   "attributes": {
+    "cwe_id": "522",
+    "details": "Accountant's RDP account does not have MFA.",
+    "severity": "high"
+   }
+  },
+  {
+   "uuid": "5edf5f14-a2a1-4337-8efa-bef206c6dea2",
+   "name": "No MFA on Web shop admin account",
+   "labels": [
+    "Weakness"
+   ],
+   "summary": "No MFA on Web shop admin account (Weakness)",
+   "attributes": {
+    "cwe_id": "522",
+    "details": "Web shop admin account does not have MFA.",
+    "severity": "high"
+   }
+  },
+  {
+   "uuid": "e4abac8a-d26e-463a-846f-ed7e647edc52",
+   "name": "No MFA on Email accounts",
+   "labels": [
+    "Weakness"
+   ],
+   "summary": "No MFA on Email accounts (Weakness)",
+   "attributes": {
+    "cwe_id": "522",
+    "details": "Email accounts do not have MFA.",
+    "severity": "high"
+   }
+  },
+  {
+   "uuid": "03176d17-d78c-4103-9747-4165cd4f04b1",
+   "name": "No MFA on Hosting control panel account",
+   "labels": [
+    "Weakness"
+   ],
+   "summary": "No MFA on Hosting control panel account (Weakness)",
+   "attributes": {
+    "cwe_id": "522",
+    "details": "Hosting control panel account does not have MFA.",
+    "severity": "high"
+   }
+  },
+  {
+   "uuid": "a5d56604-10d5-4188-96b9-9c1669f11071",
+   "name": "Password not changed in four years",
+   "labels": [
+    "Weakness"
+   ],
+   "summary": "Password not changed in four years (Weakness)",
+   "attributes": {
+    "cwe_id": "522",
+    "details": "Shared admin account password has not changed in four years.",
+    "severity": "medium"
+   }
+  },
+  {
+   "uuid": "34de4099-6a8b-42bd-b43b-ef919bb4c162",
+   "name": "IT Contractor's TeamViewer access",
+   "labels": [
+    "Account"
+   ],
+   "summary": "IT Contractor's TeamViewer access (Account)",
+   "attributes": {
+    "mfa": "no",
+    "privilege": "unattended access",
+    "shared": "no"
+   }
+  },
+  {
+   "uuid": "05209016-560b-40bd-94de-273dd967c019",
+   "name": "Hosting Provider",
+   "labels": [
+    "Organization"
+   ],
+   "summary": "Hosting Provider (Organization)",
+   "attributes": {
+    "org_role": "vendor"
+   }
+  },
+  {
+   "uuid": "c537d174-9bb8-45bf-828c-70d8d7fbd396",
+   "name": "Email Provider",
+   "labels": [
+    "Organization"
+   ],
+   "summary": "Email Provider (Organization)",
+   "attributes": {
+    "org_role": "vendor"
+   }
+  },
+  {
+   "uuid": "9bbd177e-697e-4c78-97eb-9b42605687cf",
+   "name": "Router firewall",
+   "labels": [
+    "Control"
+   ],
+   "summary": "Router firewall (Control)",
+   "attributes": {
+    "control_kind": "firewall",
+    "coverage": "blocks incoming traffic except RDP port forward"
+   }
+  },
+  {
+   "uuid": "13fbbe84-4920-40e3-8e64-fd5608c48cec",
+   "name": "Antivirus",
+   "labels": [
+    "Control"
+   ],
+   "summary": "Antivirus (Control)",
+   "attributes": {
+    "control_kind": "antivirus",
+    "coverage": "free antivirus on office PCs and Owner's laptop"
+   }
+  },
+  {
+   "uuid": "0260a5a5-be85-43ca-b4f0-b7b5eb819db1",
+   "name": "Web shop security plugin",
+   "labels": [
+    "Control"
+   ],
+   "summary": "Web shop security plugin (Control)",
+   "attributes": {
+    "control_kind": "security plugin",
+    "coverage": "blocks repeated failed logins on web shop admin page"
+   }
+  },
+  {
+   "uuid": "374a6589-1e70-44ac-a475-6c62d5e66638",
+   "name": "Bank call-back rule",
+   "labels": [
+    "Control"
+   ],
+   "summary": "Bank call-back rule (Control)",
+   "attributes": {
+    "control_kind": "policy",
+    "coverage": "Accountant must call Owner before paying new supplier bank account"
+   }
+  },
+  {
+   "uuid": "12478e09-9355-48a9-bb71-30b8547ad21d",
+   "name": "No copy kept offline or in the cloud",
+   "labels": [
+    "Weakness"
+   ],
+   "summary": "No copy kept offline or in the cloud (Weakness)",
+   "attributes": {
+    "cwe_id": "CWE-123",
+    "details": "Nightly backups stay on the NAS itself",
+    "severity": "medium"
+   }
+  },
+  {
+   "uuid": "2da7e027-a965-4b1c-9b70-fa21cfb28a03",
+   "name": "Backups not tested",
+   "labels": [
+    "Weakness"
+   ],
+   "summary": "Backups not tested (Weakness)",
+   "attributes": {
+    "cwe_id": "CWE-123",
+    "details": "A restore has never been tested",
+    "severity": "high"
+   }
+  },
+  {
+   "uuid": "53a9d8c5-4efc-4b16-b26a-a8139ba1d5d7",
+   "name": "Rule often skipped",
+   "labels": [
+    "Weakness"
+   ],
+   "summary": "Rule often skipped (Weakness)",
+   "attributes": {
+    "cwe_id": "CWE-200",
+    "details": "The bank call-back rule is often skipped when the Owner is busy.",
+    "severity": "Medium"
+   }
+  },
+  {
+   "uuid": "d6b78d4b-18e0-4d8e-b0bc-623a447c779a",
+   "name": "Cashiers",
+   "labels": [
+    "Person"
+   ],
+   "summary": "Cashiers (Person)",
+   "attributes": {}
+  },
+  {
+   "uuid": "1e393747-7afb-49b5-bb96-1ae7cdea2f67",
+   "name": "Antivirus alerts",
+   "labels": [
+    "Detection"
+   ],
+   "summary": "Antivirus alerts (Detection)",
+   "attributes": {
+    "cwe_id": "CWE-200",
+    "details": "Antivirus alerts show a pop-up on the PC. Nobody collects them centrally.",
+    "severity": "Medium"
+   }
+  },
+  {
+   "uuid": "bb34b83d-062e-4d70-9fb5-4889a996345e",
+   "name": "Router logs",
+   "labels": [
+    "Detection"
+   ],
+   "summary": "Router logs (Detection)",
+   "attributes": {}
+  },
+  {
+   "uuid": "16695284-c50d-4f6b-bd3a-40c21cfef2f5",
+   "name": "Web shop login log",
+   "labels": [
+    "Detection"
+   ],
+   "summary": "Web shop login log (Detection)",
+   "attributes": {}
+  },
+  {
+   "uuid": "382f83fe-7be3-4287-af8d-8000a89d2bda",
+   "name": "Bank fraud alerts",
+   "labels": [
+    "Detection"
+   ],
+   "summary": "Bank fraud alerts (Detection)",
+   "attributes": {}
+  },
+  {
+   "uuid": "9fdf7bd3-2fb7-4d1f-a656-ea9ff1da7bd6",
+   "name": "Ransomware crews",
+   "labels": [
+    "ThreatActor"
+   ],
+   "summary": "Ransomware crews (ThreatActor)",
+   "attributes": {
+    "motivation": "financial gain",
+    "skill": "high"
+   }
+  },
+  {
+   "uuid": "af9794e2-d796-4321-b46d-330edce301c8",
+   "name": "Invoice scammers",
+   "labels": [
+    "ThreatActor"
+   ],
+   "summary": "Invoice scammers (ThreatActor)",
+   "attributes": {
+    "motivation": "financial gain",
+    "skill": "medium"
+   }
+  },
+  {
+   "uuid": "ccc8b248-f9c6-448d-834f-9b5f235c5704",
+   "name": "Web shop attackers",
+   "labels": [
+    "ThreatActor"
+   ],
+   "summary": "Web shop attackers (ThreatActor)",
+   "attributes": {
+    "motivation": "data theft",
+    "skill": "high"
+   }
+  },
+  {
+   "uuid": "5dff3c27-10e5-4a60-9d14-628ae7175211",
+   "name": "Disgruntled former employee",
+   "labels": [
+    "ThreatActor"
+   ],
+   "summary": "Disgruntled former employee (ThreatActor)",
+   "attributes": {
+    "motivation": "revenge",
+    "skill": "medium"
+   }
+  },
+  {
+   "uuid": "99a54304-9411-4cee-acdb-4dd460788313",
+   "name": "Remote Desktop",
+   "labels": [
+    "Service"
+   ],
+   "summary": "Remote Desktop (Service)",
+   "attributes": {}
+  },
+  {
+   "uuid": "774e8b0f-cae0-4210-981c-4891e7ca4a5d",
+   "name": "Router logs not reviewed",
+   "labels": [
+    "Weakness"
+   ],
+   "summary": "Router logs not reviewed (Weakness)",
+   "attributes": {
+    "cwe_id": "CWE-200",
+    "details": "Router logs are kept for 24 hours. Nobody reads them.",
+    "severity": "Medium"
+   }
+  },
+  {
+   "uuid": "e938845c-7bc0-4278-ae56-8f0c01c5e7bc",
+   "name": "Web shop login log not reviewed",
+   "labels": [
+    "Weakness"
+   ],
+   "summary": "Web shop login log not reviewed (Weakness)",
+   "attributes": {
+    "cwe_id": "CWE-200",
+    "details": "Web shop login log from the security plugin; the IT Contractor looks at it on monthly visits.",
+    "severity": "Medium"
+   }
+  },
+  {
+   "uuid": "5326a0a6-9149-4bc0-a9ef-a2e027cba69b",
+   "name": "Bank fraud alerts not reviewed",
+   "labels": [
+    "Weakness"
+   ],
+   "summary": "Bank fraud alerts not reviewed (Weakness)",
+   "attributes": {
+    "cwe_id": "CWE-200",
+    "details": "Bank emails the Owner about unusual transfers, but no action is stated.",
+    "severity": "Medium"
+   }
+  },
+  {
+   "uuid": "248953ae-fde9-448c-b6c1-95d4547b697e",
+   "name": "Outdated plugin in web shop",
+   "labels": [
+    "Weakness"
+   ],
+   "summary": "Outdated plugin in web shop (Weakness)",
+   "attributes": {
+    "cwe_id": "CWE-20",
+    "details": "Web shop attackers who steal customer data through the outdated plugin.",
+    "severity": "High"
+   }
+  },
+  {
+   "uuid": "6d0771ff-6dce-40fd-a9bd-d095ad12ff71",
+   "name": "Shared admin password",
+   "labels": [
+    "Weakness"
+   ],
+   "summary": "Shared admin password (Weakness)",
+   "attributes": {
+    "cwe_id": "CWE-256",
+    "details": "A disgruntled former employee knows the shared admin password.",
+    "severity": "High"
+   }
+  },
+  {
+   "uuid": "9ee0da3b-fc5c-4c63-9c03-835f5d42c515",
+   "name": "Antivirus alerts on Owner's laptop",
+   "labels": [
+    "Weakness"
+   ],
+   "summary": "Antivirus alerts on Owner's laptop (Weakness)",
+   "attributes": {
+    "cwe_id": "CWE-20",
+    "details": "Owner's laptop showed antivirus alerts about a cracked program downloaded at home.",
+    "severity": "High"
+   }
+  },
+  {
+   "uuid": "bf758239-22d0-44e8-9e76-1115e3b2723d",
+   "name": "PC",
+   "labels": [
+    "Asset"
+   ],
+   "summary": "PC (Asset)",
+   "attributes": {}
+  },
+  {
+   "uuid": "d157358b-868d-4f6b-b389-072c7371ec65",
+   "name": "No contract for emergency response time",
+   "labels": [
+    "Weakness"
+   ],
+   "summary": "No contract for emergency response time (Weakness)",
+   "attributes": {}
+  },
+  {
+   "uuid": "307058e4-a89a-4013-bb55-e0b6da8a6f79",
+   "name": "Incident response plan",
+   "labels": [
+    "Control"
+   ],
+   "summary": "Incident response plan (Control)",
+   "attributes": {}
+  },
+  {
+   "uuid": "995b235b-50d8-4020-a2e8-8df140d28d6e",
+   "name": "No one named to handle problems at night or on weekends",
+   "labels": [
+    "Weakness"
+   ],
+   "summary": "No one named to handle problems at night or on weekends (Weakness)",
+   "attributes": {}
+  }
+ ],
+ "edges": [
+  {
+   "source_node_uuid": "ec45a8f4-9a52-4903-be61-28ddb0004e62",
+   "source_node_name": "Owner",
+   "name": "HAS_WEAKNESS",
+   "target_node_uuid": "5326a0a6-9149-4bc0-a9ef-a2e027cba69b",
+   "target_node_name": "Bank fraud alerts not reviewed",
+   "fact": "Bank emails the Owner about unusual transfers, but no action is stated."
+  },
+  {
+   "source_node_uuid": "ec45a8f4-9a52-4903-be61-28ddb0004e62",
+   "source_node_name": "Owner",
+   "name": "HAS_ACCESS_TO",
+   "target_node_uuid": "2298cbda-e88f-48bc-94a7-7e9b7be7c46f",
+   "target_node_name": "Hosting control panel account",
+   "fact": "The Owner has access to the Hosting control panel account."
+  },
+  {
+   "source_node_uuid": "ec45a8f4-9a52-4903-be61-28ddb0004e62",
+   "source_node_name": "Owner",
+   "name": "HAS_ACCESS_TO",
+   "target_node_uuid": "54f2d8bb-7b06-48b9-bfa1-e860831ee445",
+   "target_node_name": "Web shop admin account",
+   "fact": "The Owner has access to the Web shop admin account."
+  },
+  {
+   "source_node_uuid": "ec45a8f4-9a52-4903-be61-28ddb0004e62",
+   "source_node_name": "Owner",
+   "name": "HAS_ACCESS_TO",
+   "target_node_uuid": "7d60a963-9723-425f-a9dd-dca7203f380e",
+   "target_node_name": "Shared admin account",
+   "fact": "The Owner has access to the Shared admin account."
+  },
+  {
+   "source_node_uuid": "ec45a8f4-9a52-4903-be61-28ddb0004e62",
+   "source_node_name": "Owner",
+   "name": "HAS_ACCESS_TO",
+   "target_node_uuid": "04d11fa9-e4fc-4aa8-859e-1541a4b62b14",
+   "target_node_name": "Warehouse PC",
+   "fact": "Owner has access to Warehouse PC."
+  },
+  {
+   "source_node_uuid": "ec45a8f4-9a52-4903-be61-28ddb0004e62",
+   "source_node_name": "Owner",
+   "name": "HAS_ACCESS_TO",
+   "target_node_uuid": "1c02cf93-5947-4430-b0af-4068f4576c21",
+   "target_node_name": "POS terminals",
+   "fact": "Owner has access to POS terminals."
+  },
+  {
+   "source_node_uuid": "ec45a8f4-9a52-4903-be61-28ddb0004e62",
+   "source_node_name": "Owner",
+   "name": "HAS_ACCESS_TO",
+   "target_node_uuid": "dd99d78e-f1fc-4162-b486-72c66e5fccfb",
+   "target_node_name": "NAS",
+   "fact": "Owner has access to NAS."
+  },
+  {
+   "source_node_uuid": "ec45a8f4-9a52-4903-be61-28ddb0004e62",
+   "source_node_name": "Owner",
+   "name": "HAS_ACCESS_TO",
+   "target_node_uuid": "f27f87d7-50f3-4f4f-bfef-ffe082d94a6f",
+   "target_node_name": "Accounting software",
+   "fact": "Owner has access to Accounting software."
+  },
+  {
+   "source_node_uuid": "ec45a8f4-9a52-4903-be61-28ddb0004e62",
+   "source_node_name": "Owner",
+   "name": "HAS_ACCESS_TO",
+   "target_node_uuid": "1cbf2dad-1e88-4d17-b189-0d8ede79f7c7",
+   "target_node_name": "Office email",
+   "fact": "Owner has access to Office email."
+  },
+  {
+   "source_node_uuid": "ec45a8f4-9a52-4903-be61-28ddb0004e62",
+   "source_node_name": "Owner",
+   "name": "HAS_ACCESS_TO",
+   "target_node_uuid": "4a372c55-5942-47e5-848c-bc062fcd8209",
+   "target_node_name": "Web shop",
+   "fact": "Owner has access to Web shop."
+  },
+  {
+   "source_node_uuid": "ec45a8f4-9a52-4903-be61-28ddb0004e62",
+   "source_node_name": "Owner",
+   "name": "USES",
+   "target_node_uuid": "253274fe-de66-4d5a-b676-a61fd3012fb0",
+   "target_node_name": "Owner's laptop",
+   "fact": "Owner uses Owner's laptop."
+  },
+  {
+   "source_node_uuid": "ec45a8f4-9a52-4903-be61-28ddb0004e62",
+   "source_node_name": "Owner",
+   "name": "HAS_ACCESS_TO",
+   "target_node_uuid": "b68be659-4a54-4b60-a944-61e5256a91f7",
+   "target_node_name": "Accounting PC",
+   "fact": "The Owner has access to the Accounting PC."
+  },
+  {
+   "source_node_uuid": "e283973a-ccd5-453d-8271-a26f54d2dec3",
+   "source_node_name": "IT Contractor",
+   "name": "HAS_WEAKNESS",
+   "target_node_uuid": "d157358b-868d-4f6b-b389-072c7371ec65",
+   "target_node_name": "No contract for emergency response time",
+   "fact": "IT Contractor has no contract for emergency response time."
+  },
+  {
+   "source_node_uuid": "e283973a-ccd5-453d-8271-a26f54d2dec3",
+   "source_node_name": "IT Contractor",
+   "name": "HAS_ACCESS_TO",
+   "target_node_uuid": "54f2d8bb-7b06-48b9-bfa1-e860831ee445",
+   "target_node_name": "Web shop admin account",
+   "fact": "The IT Contractor has access to the Web shop admin account."
+  },
+  {
+   "source_node_uuid": "e283973a-ccd5-453d-8271-a26f54d2dec3",
+   "source_node_name": "IT Contractor",
+   "name": "HAS_ACCESS_TO",
+   "target_node_uuid": "7d60a963-9723-425f-a9dd-dca7203f380e",
+   "target_node_name": "Shared admin account",
+   "fact": "The IT Contractor has access to the Shared admin account."
+  },
+  {
+   "source_node_uuid": "e283973a-ccd5-453d-8271-a26f54d2dec3",
+   "source_node_name": "IT Contractor",
+   "name": "HAS_ACCESS_TO",
+   "target_node_uuid": "4ce0677e-813e-4218-9596-9955d702f824",
+   "target_node_name": "TeamViewer",
+   "fact": "The IT Contractor has access to TeamViewer."
+  },
+  {
+   "source_node_uuid": "e283973a-ccd5-453d-8271-a26f54d2dec3",
+   "source_node_name": "IT Contractor",
+   "name": "HAS_ACCESS_TO",
+   "target_node_uuid": "04d11fa9-e4fc-4aa8-859e-1541a4b62b14",
+   "target_node_name": "Warehouse PC",
+   "fact": "IT Contractor has access to Warehouse PC."
+  },
+  {
+   "source_node_uuid": "e283973a-ccd5-453d-8271-a26f54d2dec3",
+   "source_node_name": "IT Contractor",
+   "name": "HAS_ACCESS_TO",
+   "target_node_uuid": "f27f87d7-50f3-4f4f-bfef-ffe082d94a6f",
+   "target_node_name": "Accounting software",
+   "fact": "IT Contractor has access to Accounting software."
+  },
+  {
+   "source_node_uuid": "e283973a-ccd5-453d-8271-a26f54d2dec3",
+   "source_node_name": "IT Contractor",
+   "name": "HAS_ACCESS_TO",
+   "target_node_uuid": "1cbf2dad-1e88-4d17-b189-0d8ede79f7c7",
+   "target_node_name": "Office email",
+   "fact": "IT Contractor has access to Office email."
+  },
+  {
+   "source_node_uuid": "e283973a-ccd5-453d-8271-a26f54d2dec3",
+   "source_node_name": "IT Contractor",
+   "name": "HAS_ACCESS_TO",
+   "target_node_uuid": "4a372c55-5942-47e5-848c-bc062fcd8209",
+   "target_node_name": "Web shop",
+   "fact": "IT Contractor has access to Web shop."
+  },
+  {
+   "source_node_uuid": "e283973a-ccd5-453d-8271-a26f54d2dec3",
+   "source_node_name": "IT Contractor",
+   "name": "HAS_ACCESS_TO",
+   "target_node_uuid": "b68be659-4a54-4b60-a944-61e5256a91f7",
+   "target_node_name": "Accounting PC",
+   "fact": "IT Contractor has access to Accounting PC."
+  },
+  {
+   "source_node_uuid": "e283973a-ccd5-453d-8271-a26f54d2dec3",
+   "source_node_name": "IT Contractor",
+   "name": "HAS_ACCESS_TO",
+   "target_node_uuid": "253274fe-de66-4d5a-b676-a61fd3012fb0",
+   "target_node_name": "Owner's laptop",
+   "fact": "IT Contractor has access to Owner's laptop."
+  },
+  {
+   "source_node_uuid": "e283973a-ccd5-453d-8271-a26f54d2dec3",
+   "source_node_name": "IT Contractor",
+   "name": "HAS_ACCESS_TO",
+   "target_node_uuid": "1c02cf93-5947-4430-b0af-4068f4576c21",
+   "target_node_name": "POS terminals",
+   "fact": "The IT Contractor has access to the POS terminals."
+  },
+  {
+   "source_node_uuid": "e283973a-ccd5-453d-8271-a26f54d2dec3",
+   "source_node_name": "IT Contractor",
+   "name": "HAS_ACCESS_TO",
+   "target_node_uuid": "dd99d78e-f1fc-4162-b486-72c66e5fccfb",
+   "target_node_name": "NAS",
+   "fact": "The IT Contractor has access to the NAS."
+  },
+  {
+   "source_node_uuid": "e283973a-ccd5-453d-8271-a26f54d2dec3",
+   "source_node_name": "IT Contractor",
+   "name": "HAS_ACCESS_TO",
+   "target_node_uuid": "b3d914f0-f9e5-4ec9-a9e7-bd941a607ba7",
+   "target_node_name": "Office PCs",
+   "fact": "The IT Contractor has access to the Office PCs."
+  },
+  {
+   "source_node_uuid": "e283973a-ccd5-453d-8271-a26f54d2dec3",
+   "source_node_name": "IT Contractor",
+   "name": "HAS_ACCESS_TO",
+   "target_node_uuid": "1df0ed55-f598-441c-ae50-2c4abe36d3d9",
+   "target_node_name": "Router",
+   "fact": "The IT Contractor has access to the Router."
+  },
+  {
+   "source_node_uuid": "1df0ed55-f598-441c-ae50-2c4abe36d3d9",
+   "source_node_name": "Router",
+   "name": "HAS_WEAKNESS",
+   "target_node_uuid": "774e8b0f-cae0-4210-981c-4891e7ca4a5d",
+   "target_node_name": "Router logs not reviewed",
+   "fact": "Router logs are kept for 24 hours. Nobody reads them."
+  },
+  {
+   "source_node_uuid": "1df0ed55-f598-441c-ae50-2c4abe36d3d9",
+   "source_node_name": "Router",
+   "name": "MONITORED_BY",
+   "target_node_uuid": "bb34b83d-062e-4d70-9fb5-4889a996345e",
+   "target_node_name": "Router logs",
+   "fact": "Router logs are kept for 24 hours."
+  },
+  {
+   "source_node_uuid": "1df0ed55-f598-441c-ae50-2c4abe36d3d9",
+   "source_node_name": "Router",
+   "name": "PROTECTED_BY",
+   "target_node_uuid": "9bbd177e-697e-4c78-97eb-9b42605687cf",
+   "target_node_name": "Router firewall",
+   "fact": "The Router is protected by the Router firewall."
+  },
+  {
+   "source_node_uuid": "1df0ed55-f598-441c-ae50-2c4abe36d3d9",
+   "source_node_name": "Router",
+   "name": "HAS_WEAKNESS",
+   "target_node_uuid": "22f44cbe-d22d-4eb4-a7b5-753c1310679b",
+   "target_node_name": "RDP open to internet",
+   "fact": "Router has a weakness of RDP open to internet."
+  },
+  {
+   "source_node_uuid": "1df0ed55-f598-441c-ae50-2c4abe36d3d9",
+   "source_node_name": "Router",
+   "name": "HAS_WEAKNESS",
+   "target_node_uuid": "d3fe5463-779d-4ddf-b1e8-ded9e4141b80",
+   "target_node_name": "Router factory password",
+   "fact": "The Router has a weakness of using the factory password."
+  },
+  {
+   "source_node_uuid": "1df0ed55-f598-441c-ae50-2c4abe36d3d9",
+   "source_node_name": "Router",
+   "name": "LOCATED_IN",
+   "target_node_uuid": "ade07ad4-6c9d-4ee6-8c5e-38fe31152013",
+   "target_node_name": "Guest Wi-Fi",
+   "fact": "The Router is located in the Guest Wi-Fi."
+  },
+  {
+   "source_node_uuid": "1df0ed55-f598-441c-ae50-2c4abe36d3d9",
+   "source_node_name": "Router",
+   "name": "HAS_WEAKNESS",
+   "target_node_uuid": "b27e72a2-d5f2-4aca-87a3-9f9b3fd4f903",
+   "target_node_name": "Factory password",
+   "fact": "The Router has a weakness because its admin page still uses the factory password."
+  },
+  {
+   "source_node_uuid": "1df0ed55-f598-441c-ae50-2c4abe36d3d9",
+   "source_node_name": "Router",
+   "name": "LOCATED_IN",
+   "target_node_uuid": "62661e6c-6c82-410c-ae4a-40d42b431e6c",
+   "target_node_name": "Office LAN",
+   "fact": "The Router is located in the Office LAN."
+  },
+  {
+   "source_node_uuid": "1df0ed55-f598-441c-ae50-2c4abe36d3d9",
+   "source_node_name": "Router",
+   "name": "CONNECTS_TO",
+   "target_node_uuid": "b68be659-4a54-4b60-a944-61e5256a91f7",
+   "target_node_name": "Accounting PC",
+   "fact": "The Router connects to the Accounting PC."
+  },
+  {
+   "source_node_uuid": "b68be659-4a54-4b60-a944-61e5256a91f7",
+   "source_node_name": "Accounting PC",
+   "name": "MONITORED_BY",
+   "target_node_uuid": "1e393747-7afb-49b5-bb96-1ae7cdea2f67",
+   "target_node_name": "Antivirus alerts",
+   "fact": "Antivirus alerts show a pop-up on the PC."
+  },
+  {
+   "source_node_uuid": "b68be659-4a54-4b60-a944-61e5256a91f7",
+   "source_node_name": "Accounting PC",
+   "name": "STORES",
+   "target_node_uuid": "80bd04a3-e9ea-4336-a908-2286dce90aec",
+   "target_node_name": "Accounting data",
+   "fact": "Accounting data is stored on the Accounting PC."
+  },
+  {
+   "source_node_uuid": "b68be659-4a54-4b60-a944-61e5256a91f7",
+   "source_node_name": "Accounting PC",
+   "name": "LOCATED_IN",
+   "target_node_uuid": "ade07ad4-6c9d-4ee6-8c5e-38fe31152013",
+   "target_node_name": "Guest Wi-Fi",
+   "fact": "Accounting PC is located in Guest Wi-Fi."
+  },
+  {
+   "source_node_uuid": "b68be659-4a54-4b60-a944-61e5256a91f7",
+   "source_node_name": "Accounting PC",
+   "name": "HAS_WEAKNESS",
+   "target_node_uuid": "974c5429-f5f0-4a6f-a629-5a1dbbcf4bc7",
+   "target_node_name": "No MFA on Remote Desktop",
+   "fact": "The Accounting PC has a weakness of no MFA on Remote Desktop."
+  },
+  {
+   "source_node_uuid": "b68be659-4a54-4b60-a944-61e5256a91f7",
+   "source_node_name": "Accounting PC",
+   "name": "HAS_WEAKNESS",
+   "target_node_uuid": "22f44cbe-d22d-4eb4-a7b5-753c1310679b",
+   "target_node_name": "RDP open to internet",
+   "fact": "The Accounting PC has a weakness because Remote Desktop (RDP, port 3389) is accessible from the internet."
+  },
+  {
+   "source_node_uuid": "b68be659-4a54-4b60-a944-61e5256a91f7",
+   "source_node_name": "Accounting PC",
+   "name": "LOCATED_IN",
+   "target_node_uuid": "62661e6c-6c82-410c-ae4a-40d42b431e6c",
+   "target_node_name": "Office LAN",
+   "fact": "The Accounting PC is located in the Office LAN."
+  },
+  {
+   "source_node_uuid": "62661e6c-6c82-410c-ae4a-40d42b431e6c",
+   "source_node_name": "Office LAN",
+   "name": "CONNECTS_TO",
+   "target_node_uuid": "1df0ed55-f598-441c-ae50-2c4abe36d3d9",
+   "target_node_name": "Router",
+   "fact": "The Office LAN connects to the Router."
+  },
+  {
+   "source_node_uuid": "62661e6c-6c82-410c-ae4a-40d42b431e6c",
+   "source_node_name": "Office LAN",
+   "name": "HAS_WEAKNESS",
+   "target_node_uuid": "3d629258-88ec-4b4c-b04f-35e3cce3e476",
+   "target_node_name": "Guest Wi-Fi not separated",
+   "fact": "The Office LAN has a weakness because the Guest Wi-Fi for customers is not separated from it."
+  },
+  {
+   "source_node_uuid": "ade07ad4-6c9d-4ee6-8c5e-38fe31152013",
+   "source_node_name": "Guest Wi-Fi",
+   "name": "HAS_WEAKNESS",
+   "target_node_uuid": "3d629258-88ec-4b4c-b04f-35e3cce3e476",
+   "target_node_name": "Guest Wi-Fi not separated",
+   "fact": "The Guest Wi-Fi has a weakness of not being separated from the Office LAN."
+  },
+  {
+   "source_node_uuid": "ade07ad4-6c9d-4ee6-8c5e-38fe31152013",
+   "source_node_name": "Guest Wi-Fi",
+   "name": "CONNECTS_TO",
+   "target_node_uuid": "62661e6c-6c82-410c-ae4a-40d42b431e6c",
+   "target_node_name": "Office LAN",
+   "fact": "The Guest Wi-Fi is connected to the Office LAN."
+  },
+  {
+   "source_node_uuid": "1c02cf93-5947-4430-b0af-4068f4576c21",
+   "source_node_name": "POS terminals",
+   "name": "LOCATED_IN",
+   "target_node_uuid": "ade07ad4-6c9d-4ee6-8c5e-38fe31152013",
+   "target_node_name": "Guest Wi-Fi",
+   "fact": "POS terminals are located in Guest Wi-Fi."
+  },
+  {
+   "source_node_uuid": "1c02cf93-5947-4430-b0af-4068f4576c21",
+   "source_node_name": "POS terminals",
+   "name": "LOCATED_IN",
+   "target_node_uuid": "62661e6c-6c82-410c-ae4a-40d42b431e6c",
+   "target_node_name": "Office LAN",
+   "fact": "The POS terminals are located in the Office LAN."
+  },
+  {
+   "source_node_uuid": "dd99d78e-f1fc-4162-b486-72c66e5fccfb",
+   "source_node_name": "NAS",
+   "name": "STORES",
+   "target_node_uuid": "18e8cbae-9264-4021-9897-f3ec706fc079",
+   "target_node_name": "Nightly backups",
+   "fact": "Nightly backups are stored on the NAS."
+  },
+  {
+   "source_node_uuid": "dd99d78e-f1fc-4162-b486-72c66e5fccfb",
+   "source_node_name": "NAS",
+   "name": "STORES",
+   "target_node_uuid": "1d53875a-e14f-439f-a996-a5d8b8fef039",
+   "target_node_name": "Supplier price lists",
+   "fact": "Supplier price lists are stored on the NAS."
+  },
+  {
+   "source_node_uuid": "dd99d78e-f1fc-4162-b486-72c66e5fccfb",
+   "source_node_name": "NAS",
+   "name": "STORES",
+   "target_node_uuid": "876f635a-5bff-4d95-a830-1eab89e23b75",
+   "target_node_name": "Payroll spreadsheet",
+   "fact": "Payroll spreadsheet is stored on the NAS."
+  },
+  {
+   "source_node_uuid": "dd99d78e-f1fc-4162-b486-72c66e5fccfb",
+   "source_node_name": "NAS",
+   "name": "LOCATED_IN",
+   "target_node_uuid": "ade07ad4-6c9d-4ee6-8c5e-38fe31152013",
+   "target_node_name": "Guest Wi-Fi",
+   "fact": "NAS is located in Guest Wi-Fi."
+  },
+  {
+   "source_node_uuid": "dd99d78e-f1fc-4162-b486-72c66e5fccfb",
+   "source_node_name": "NAS",
+   "name": "LOCATED_IN",
+   "target_node_uuid": "62661e6c-6c82-410c-ae4a-40d42b431e6c",
+   "target_node_name": "Office LAN",
+   "fact": "The NAS is located in the Office LAN."
+  },
+  {
+   "source_node_uuid": "b3d914f0-f9e5-4ec9-a9e7-bd941a607ba7",
+   "source_node_name": "Office PCs",
+   "name": "PROTECTED_BY",
+   "target_node_uuid": "13fbbe84-4920-40e3-8e64-fd5608c48cec",
+   "target_node_name": "Antivirus",
+   "fact": "The Office PCs are protected by the Antivirus."
+  },
+  {
+   "source_node_uuid": "b3d914f0-f9e5-4ec9-a9e7-bd941a607ba7",
+   "source_node_name": "Office PCs",
+   "name": "LOCATED_IN",
+   "target_node_uuid": "62661e6c-6c82-410c-ae4a-40d42b431e6c",
+   "target_node_name": "Office LAN",
+   "fact": "The Office PCs are located in the Office LAN."
+  },
+  {
+   "source_node_uuid": "253274fe-de66-4d5a-b676-a61fd3012fb0",
+   "source_node_name": "Owner's laptop",
+   "name": "HAS_WEAKNESS",
+   "target_node_uuid": "9ee0da3b-fc5c-4c63-9c03-835f5d42c515",
+   "target_node_name": "Antivirus alerts on Owner's laptop",
+   "fact": "Owner's laptop showed antivirus alerts about a cracked program downloaded at home."
+  },
+  {
+   "source_node_uuid": "253274fe-de66-4d5a-b676-a61fd3012fb0",
+   "source_node_name": "Owner's laptop",
+   "name": "PROTECTED_BY",
+   "target_node_uuid": "13fbbe84-4920-40e3-8e64-fd5608c48cec",
+   "target_node_name": "Antivirus",
+   "fact": "The Owner's laptop is protected by the Antivirus."
+  },
+  {
+   "source_node_uuid": "253274fe-de66-4d5a-b676-a61fd3012fb0",
+   "source_node_name": "Owner's laptop",
+   "name": "LOCATED_IN",
+   "target_node_uuid": "ade07ad4-6c9d-4ee6-8c5e-38fe31152013",
+   "target_node_name": "Guest Wi-Fi",
+   "fact": "Owner's laptop is located in Guest Wi-Fi."
+  },
+  {
+   "source_node_uuid": "253274fe-de66-4d5a-b676-a61fd3012fb0",
+   "source_node_name": "Owner's laptop",
+   "name": "LOCATED_IN",
+   "target_node_uuid": "62661e6c-6c82-410c-ae4a-40d42b431e6c",
+   "target_node_name": "Office LAN",
+   "fact": "The Owner's laptop is located in the Office LAN."
+  },
+  {
+   "source_node_uuid": "f811b582-7b4b-4f23-8ee5-2ce93de9295a",
+   "source_node_name": "Internet",
+   "name": "CONNECTS_TO",
+   "target_node_uuid": "543860af-ddff-484f-b72e-e83792a43601",
+   "target_node_name": "Remote Desktop (RDP)",
+   "fact": "Internet connects to Remote Desktop (RDP)."
+  },
+  {
+   "source_node_uuid": "f811b582-7b4b-4f23-8ee5-2ce93de9295a",
+   "source_node_name": "Internet",
+   "name": "CONNECTS_TO",
+   "target_node_uuid": "f27f87d7-50f3-4f4f-bfef-ffe082d94a6f",
+   "target_node_name": "Accounting software",
+   "fact": "Internet connects to the Accounting software."
+  },
+  {
+   "source_node_uuid": "f811b582-7b4b-4f23-8ee5-2ce93de9295a",
+   "source_node_name": "Internet",
+   "name": "CONNECTS_TO",
+   "target_node_uuid": "1cbf2dad-1e88-4d17-b189-0d8ede79f7c7",
+   "target_node_name": "Office email",
+   "fact": "Internet connects to the Office email."
+  },
+  {
+   "source_node_uuid": "f811b582-7b4b-4f23-8ee5-2ce93de9295a",
+   "source_node_name": "Internet",
+   "name": "CONNECTS_TO",
+   "target_node_uuid": "79f7fc81-3760-433a-a616-10e435bba059",
+   "target_node_name": "Web server",
+   "fact": "Internet connects to Web server."
+  },
+  {
+   "source_node_uuid": "f811b582-7b4b-4f23-8ee5-2ce93de9295a",
+   "source_node_name": "Internet",
+   "name": "CONNECTS_TO",
+   "target_node_uuid": "4a372c55-5942-47e5-848c-bc062fcd8209",
+   "target_node_name": "Web shop",
+   "fact": "The Internet connects to the Web shop."
+  },
+  {
+   "source_node_uuid": "f811b582-7b4b-4f23-8ee5-2ce93de9295a",
+   "source_node_name": "Internet",
+   "name": "CONNECTS_TO",
+   "target_node_uuid": "b68be659-4a54-4b60-a944-61e5256a91f7",
+   "target_node_name": "Accounting PC",
+   "fact": "The Internet connects to the Accounting PC."
+  },
+  {
+   "source_node_uuid": "f811b582-7b4b-4f23-8ee5-2ce93de9295a",
+   "source_node_name": "Internet",
+   "name": "CONNECTS_TO",
+   "target_node_uuid": "1df0ed55-f598-441c-ae50-2c4abe36d3d9",
+   "target_node_name": "Router",
+   "fact": "The Internet connects to the Router."
+  },
+  {
+   "source_node_uuid": "f2fa4b51-da33-4bd0-b546-8fad816ab898",
+   "source_node_name": "Accountant",
+   "name": "HAS_ACCESS_TO",
+   "target_node_uuid": "9bbaef87-7589-4585-a184-aeef9cc721f1",
+   "target_node_name": "Email accounts",
+   "fact": "The Accountant has access to the Email accounts."
+  },
+  {
+   "source_node_uuid": "f2fa4b51-da33-4bd0-b546-8fad816ab898",
+   "source_node_name": "Accountant",
+   "name": "HAS_ACCESS_TO",
+   "target_node_uuid": "6688fc54-f79f-438e-83e5-0ed568d0f5d6",
+   "target_node_name": "Accountant's RDP account",
+   "fact": "The Accountant has access to the Accountant's RDP account."
+  },
+  {
+   "source_node_uuid": "f2fa4b51-da33-4bd0-b546-8fad816ab898",
+   "source_node_name": "Accountant",
+   "name": "HAS_ACCESS_TO",
+   "target_node_uuid": "7d60a963-9723-425f-a9dd-dca7203f380e",
+   "target_node_name": "Shared admin account",
+   "fact": "The Accountant has access to the Shared admin account."
+  },
+  {
+   "source_node_uuid": "f2fa4b51-da33-4bd0-b546-8fad816ab898",
+   "source_node_name": "Accountant",
+   "name": "USES",
+   "target_node_uuid": "b68be659-4a54-4b60-a944-61e5256a91f7",
+   "target_node_name": "Accounting PC",
+   "fact": "The Accountant uses the Accounting PC."
+  },
+  {
+   "source_node_uuid": "f2fa4b51-da33-4bd0-b546-8fad816ab898",
+   "source_node_name": "Accountant",
+   "name": "HAS_ACCESS_TO",
+   "target_node_uuid": "543860af-ddff-484f-b72e-e83792a43601",
+   "target_node_name": "Remote Desktop (RDP)",
+   "fact": "Accountant has access to Remote Desktop (RDP)."
+  },
+  {
+   "source_node_uuid": "f2fa4b51-da33-4bd0-b546-8fad816ab898",
+   "source_node_name": "Accountant",
+   "name": "HAS_ACCESS_TO",
+   "target_node_uuid": "79f7fc81-3760-433a-a616-10e435bba059",
+   "target_node_name": "Web server",
+   "fact": "Accountant has access to Web server."
+  },
+  {
+   "source_node_uuid": "f2fa4b51-da33-4bd0-b546-8fad816ab898",
+   "source_node_name": "Accountant",
+   "name": "HAS_ACCESS_TO",
+   "target_node_uuid": "18e8cbae-9264-4021-9897-f3ec706fc079",
+   "target_node_name": "Nightly backups",
+   "fact": "Accountant has access to Nightly backups."
+  },
+  {
+   "source_node_uuid": "f2fa4b51-da33-4bd0-b546-8fad816ab898",
+   "source_node_name": "Accountant",
+   "name": "HAS_ACCESS_TO",
+   "target_node_uuid": "1d53875a-e14f-439f-a996-a5d8b8fef039",
+   "target_node_name": "Supplier price lists",
+   "fact": "Accountant has access to Supplier price lists."
+  },
+  {
+   "source_node_uuid": "f2fa4b51-da33-4bd0-b546-8fad816ab898",
+   "source_node_name": "Accountant",
+   "name": "HAS_ACCESS_TO",
+   "target_node_uuid": "876f635a-5bff-4d95-a830-1eab89e23b75",
+   "target_node_name": "Payroll spreadsheet",
+   "fact": "Accountant has access to Payroll spreadsheet."
+  },
+  {
+   "source_node_uuid": "f2fa4b51-da33-4bd0-b546-8fad816ab898",
+   "source_node_name": "Accountant",
+   "name": "HAS_ACCESS_TO",
+   "target_node_uuid": "80bd04a3-e9ea-4336-a908-2286dce90aec",
+   "target_node_name": "Accounting data",
+   "fact": "Accountant has access to Accounting data."
+  },
+  {
+   "source_node_uuid": "f2fa4b51-da33-4bd0-b546-8fad816ab898",
+   "source_node_name": "Accountant",
+   "name": "HAS_ACCESS_TO",
+   "target_node_uuid": "aa6321b5-fa14-4ead-9900-53723bc34ed5",
+   "target_node_name": "Customer orders database",
+   "fact": "Accountant has access to Customer orders database."
+  },
+  {
+   "source_node_uuid": "f2fa4b51-da33-4bd0-b546-8fad816ab898",
+   "source_node_name": "Accountant",
+   "name": "HAS_ACCESS_TO",
+   "target_node_uuid": "04d11fa9-e4fc-4aa8-859e-1541a4b62b14",
+   "target_node_name": "Warehouse PC",
+   "fact": "Accountant has access to Warehouse PC."
+  },
+  {
+   "source_node_uuid": "f2fa4b51-da33-4bd0-b546-8fad816ab898",
+   "source_node_name": "Accountant",
+   "name": "HAS_ACCESS_TO",
+   "target_node_uuid": "1c02cf93-5947-4430-b0af-4068f4576c21",
+   "target_node_name": "POS terminals",
+   "fact": "Accountant has access to POS terminals."
+  },
+  {
+   "source_node_uuid": "f2fa4b51-da33-4bd0-b546-8fad816ab898",
+   "source_node_name": "Accountant",
+   "name": "HAS_ACCESS_TO",
+   "target_node_uuid": "dd99d78e-f1fc-4162-b486-72c66e5fccfb",
+   "target_node_name": "NAS",
+   "fact": "Accountant has access to NAS."
+  },
+  {
+   "source_node_uuid": "f2fa4b51-da33-4bd0-b546-8fad816ab898",
+   "source_node_name": "Accountant",
+   "name": "HAS_ACCESS_TO",
+   "target_node_uuid": "f27f87d7-50f3-4f4f-bfef-ffe082d94a6f",
+   "target_node_name": "Accounting software",
+   "fact": "Accountant has access to Accounting software."
+  },
+  {
+   "source_node_uuid": "f2fa4b51-da33-4bd0-b546-8fad816ab898",
+   "source_node_name": "Accountant",
+   "name": "HAS_ACCESS_TO",
+   "target_node_uuid": "1cbf2dad-1e88-4d17-b189-0d8ede79f7c7",
+   "target_node_name": "Office email",
+   "fact": "Accountant has access to Office email."
+  },
+  {
+   "source_node_uuid": "f2fa4b51-da33-4bd0-b546-8fad816ab898",
+   "source_node_name": "Accountant",
+   "name": "HAS_ACCESS_TO",
+   "target_node_uuid": "4a372c55-5942-47e5-848c-bc062fcd8209",
+   "target_node_name": "Web shop",
+   "fact": "Accountant has access to Web shop."
+  },
+  {
+   "source_node_uuid": "f2fa4b51-da33-4bd0-b546-8fad816ab898",
+   "source_node_name": "Accountant",
+   "name": "HAS_ACCESS_TO",
+   "target_node_uuid": "253274fe-de66-4d5a-b676-a61fd3012fb0",
+   "target_node_name": "Owner's laptop",
+   "fact": "Accountant has access to Owner's laptop."
+  },
+  {
+   "source_node_uuid": "f2fa4b51-da33-4bd0-b546-8fad816ab898",
+   "source_node_name": "Accountant",
+   "name": "HAS_ACCESS_TO",
+   "target_node_uuid": "b68be659-4a54-4b60-a944-61e5256a91f7",
+   "target_node_name": "Accounting PC",
+   "fact": "The Accountant has access to the Accounting PC."
+  },
+  {
+   "source_node_uuid": "04d11fa9-e4fc-4aa8-859e-1541a4b62b14",
+   "source_node_name": "Warehouse PC",
+   "name": "LOCATED_IN",
+   "target_node_uuid": "ade07ad4-6c9d-4ee6-8c5e-38fe31152013",
+   "target_node_name": "Guest Wi-Fi",
+   "fact": "Warehouse PC is located in Guest Wi-Fi."
+  },
+  {
+   "source_node_uuid": "04d11fa9-e4fc-4aa8-859e-1541a4b62b14",
+   "source_node_name": "Warehouse PC",
+   "name": "LOCATED_IN",
+   "target_node_uuid": "62661e6c-6c82-410c-ae4a-40d42b431e6c",
+   "target_node_name": "Office LAN",
+   "fact": "Warehouse PC is located in Office LAN."
+  },
+  {
+   "source_node_uuid": "79f7fc81-3760-433a-a616-10e435bba059",
+   "source_node_name": "Web server",
+   "name": "STORES",
+   "target_node_uuid": "aa6321b5-fa14-4ead-9900-53723bc34ed5",
+   "target_node_name": "Customer orders database",
+   "fact": "Customer orders database is stored on the Web server."
+  },
+  {
+   "source_node_uuid": "79f7fc81-3760-433a-a616-10e435bba059",
+   "source_node_name": "Web server",
+   "name": "LOCATED_IN",
+   "target_node_uuid": "f811b582-7b4b-4f23-8ee5-2ce93de9295a",
+   "target_node_name": "Internet",
+   "fact": "The Web server is reachable from the internet."
+  },
+  {
+   "source_node_uuid": "4a372c55-5942-47e5-848c-bc062fcd8209",
+   "source_node_name": "Web shop",
+   "name": "LOCATED_IN",
+   "target_node_uuid": "ade07ad4-6c9d-4ee6-8c5e-38fe31152013",
+   "target_node_name": "Guest Wi-Fi",
+   "fact": "The Web shop is located in the Guest Wi-Fi."
+  },
+  {
+   "source_node_uuid": "4a372c55-5942-47e5-848c-bc062fcd8209",
+   "source_node_name": "Web shop",
+   "name": "LOCATED_IN",
+   "target_node_uuid": "62661e6c-6c82-410c-ae4a-40d42b431e6c",
+   "target_node_name": "Office LAN",
+   "fact": "The Web shop is located in the Office LAN."
+  },
+  {
+   "source_node_uuid": "4a372c55-5942-47e5-848c-bc062fcd8209",
+   "source_node_name": "Web shop",
+   "name": "HAS_WEAKNESS",
+   "target_node_uuid": "248953ae-fde9-448c-b6c1-95d4547b697e",
+   "target_node_name": "Outdated plugin in web shop",
+   "fact": "Web shop attackers who steal customer data through the outdated plugin."
+  },
+  {
+   "source_node_uuid": "4a372c55-5942-47e5-848c-bc062fcd8209",
+   "source_node_name": "Web shop",
+   "name": "HAS_WEAKNESS",
+   "target_node_uuid": "e938845c-7bc0-4278-ae56-8f0c01c5e7bc",
+   "target_node_name": "Web shop login log not reviewed",
+   "fact": "Web shop login log from the security plugin; the IT Contractor looks at it on monthly visits."
+  },
+  {
+   "source_node_uuid": "4a372c55-5942-47e5-848c-bc062fcd8209",
+   "source_node_name": "Web shop",
+   "name": "MONITORED_BY",
+   "target_node_uuid": "16695284-c50d-4f6b-bd3a-40c21cfef2f5",
+   "target_node_name": "Web shop login log",
+   "fact": "Web shop login log from the security plugin is looked at by the IT Contractor."
+  },
+  {
+   "source_node_uuid": "4a372c55-5942-47e5-848c-bc062fcd8209",
+   "source_node_name": "Web shop",
+   "name": "PROTECTED_BY",
+   "target_node_uuid": "0260a5a5-be85-43ca-b4f0-b7b5eb819db1",
+   "target_node_name": "Web shop security plugin",
+   "fact": "The Web shop is protected by the Web shop security plugin."
+  },
+  {
+   "source_node_uuid": "4a372c55-5942-47e5-848c-bc062fcd8209",
+   "source_node_name": "Web shop",
+   "name": "HAS_WEAKNESS",
+   "target_node_uuid": "6263a797-3c7d-48e8-b498-aaeb55f609e7",
+   "target_node_name": "Quick Quote plugin SQL injection",
+   "fact": "The web shop has a weakness due to the Quick Quote plugin SQL injection."
+  },
+  {
+   "source_node_uuid": "4a372c55-5942-47e5-848c-bc062fcd8209",
+   "source_node_name": "Web shop",
+   "name": "RUNS_ON",
+   "target_node_uuid": "79f7fc81-3760-433a-a616-10e435bba059",
+   "target_node_name": "Web server",
+   "fact": "The web shop is hosted on the Web server."
+  },
+  {
+   "source_node_uuid": "4a372c55-5942-47e5-848c-bc062fcd8209",
+   "source_node_name": "Web shop",
+   "name": "RUNS_ON",
+   "target_node_uuid": "b68be659-4a54-4b60-a944-61e5256a91f7",
+   "target_node_name": "Accounting PC",
+   "fact": "The Accounting PC runs the accounting software."
+  },
+  {
+   "source_node_uuid": "543860af-ddff-484f-b72e-e83792a43601",
+   "source_node_name": "Remote Desktop (RDP)",
+   "name": "HAS_WEAKNESS",
+   "target_node_uuid": "974c5429-f5f0-4a6f-a629-5a1dbbcf4bc7",
+   "target_node_name": "No MFA on Remote Desktop",
+   "fact": "Remote Desktop has a weakness of no MFA."
+  },
+  {
+   "source_node_uuid": "543860af-ddff-484f-b72e-e83792a43601",
+   "source_node_name": "Remote Desktop (RDP)",
+   "name": "HAS_WEAKNESS",
+   "target_node_uuid": "22f44cbe-d22d-4eb4-a7b5-753c1310679b",
+   "target_node_name": "RDP open to internet",
+   "fact": "Remote Desktop (RDP) has a weakness of being open to the internet."
+  },
+  {
+   "source_node_uuid": "543860af-ddff-484f-b72e-e83792a43601",
+   "source_node_name": "Remote Desktop (RDP)",
+   "name": "RUNS_ON",
+   "target_node_uuid": "b68be659-4a54-4b60-a944-61e5256a91f7",
+   "target_node_name": "Accounting PC",
+   "fact": "Remote Desktop (RDP) is hosted on the Accounting PC."
+  },
+  {
+   "source_node_uuid": "1cbf2dad-1e88-4d17-b189-0d8ede79f7c7",
+   "source_node_name": "Office email",
+   "name": "RUNS_ON",
+   "target_node_uuid": "c537d174-9bb8-45bf-828c-70d8d7fbd396",
+   "target_node_name": "Email Provider",
+   "fact": "The Email Provider hosts office email."
+  },
+  {
+   "source_node_uuid": "1cbf2dad-1e88-4d17-b189-0d8ede79f7c7",
+   "source_node_name": "Office email",
+   "name": "LOCATED_IN",
+   "target_node_uuid": "62661e6c-6c82-410c-ae4a-40d42b431e6c",
+   "target_node_name": "Office LAN",
+   "fact": "Office email is located in Office LAN."
+  },
+  {
+   "source_node_uuid": "1cbf2dad-1e88-4d17-b189-0d8ede79f7c7",
+   "source_node_name": "Office email",
+   "name": "HAS_WEAKNESS",
+   "target_node_uuid": "652fbc35-8ffa-4d98-af65-82973e124de3",
+   "target_node_name": "No MFA on Office email",
+   "fact": "Office email has a weakness of no MFA."
+  },
+  {
+   "source_node_uuid": "1cbf2dad-1e88-4d17-b189-0d8ede79f7c7",
+   "source_node_name": "Office email",
+   "name": "LOCATED_IN",
+   "target_node_uuid": "f811b582-7b4b-4f23-8ee5-2ce93de9295a",
+   "target_node_name": "Internet",
+   "fact": "Office email is hosted at the Email Provider and is reachable from the internet."
+  },
+  {
+   "source_node_uuid": "f27f87d7-50f3-4f4f-bfef-ffe082d94a6f",
+   "source_node_name": "Accounting software",
+   "name": "HAS_WEAKNESS",
+   "target_node_uuid": "9abe31ed-bdc9-4033-96f3-c071cc16205d",
+   "target_node_name": "Accounting software on Accounting PC",
+   "fact": "Accounting software has a weakness when hosted on Accounting PC."
+  },
+  {
+   "source_node_uuid": "f27f87d7-50f3-4f4f-bfef-ffe082d94a6f",
+   "source_node_name": "Accounting software",
+   "name": "RUNS_ON",
+   "target_node_uuid": "b68be659-4a54-4b60-a944-61e5256a91f7",
+   "target_node_name": "Accounting PC",
+   "fact": "Accounting software is a desktop program on the Accounting PC."
+  },
+  {
+   "source_node_uuid": "aa6321b5-fa14-4ead-9900-53723bc34ed5",
+   "source_node_name": "Customer orders database",
+   "name": "HAS_WEAKNESS",
+   "target_node_uuid": "6263a797-3c7d-48e8-b498-aaeb55f609e7",
+   "target_node_name": "Quick Quote plugin SQL injection",
+   "fact": "Customer orders database has a weakness of Quick Quote plugin SQL injection."
+  },
+  {
+   "source_node_uuid": "80bd04a3-e9ea-4336-a908-2286dce90aec",
+   "source_node_name": "Accounting data",
+   "name": "HAS_WEAKNESS",
+   "target_node_uuid": "974c5429-f5f0-4a6f-a629-5a1dbbcf4bc7",
+   "target_node_name": "No MFA on Remote Desktop",
+   "fact": "Accounting data has a weakness of no MFA on Remote Desktop."
+  },
+  {
+   "source_node_uuid": "876f635a-5bff-4d95-a830-1eab89e23b75",
+   "source_node_name": "Payroll spreadsheet",
+   "name": "HAS_WEAKNESS",
+   "target_node_uuid": "652fbc35-8ffa-4d98-af65-82973e124de3",
+   "target_node_name": "No MFA on Office email",
+   "fact": "Payroll spreadsheet has a weakness of no MFA on Office email."
+  },
+  {
+   "source_node_uuid": "18e8cbae-9264-4021-9897-f3ec706fc079",
+   "source_node_name": "Nightly backups",
+   "name": "HAS_WEAKNESS",
+   "target_node_uuid": "2da7e027-a965-4b1c-9b70-fa21cfb28a03",
+   "target_node_name": "Backups not tested",
+   "fact": "Nightly backups has a weakness because a restore has never been tested."
+  },
+  {
+   "source_node_uuid": "18e8cbae-9264-4021-9897-f3ec706fc079",
+   "source_node_name": "Nightly backups",
+   "name": "HAS_WEAKNESS",
+   "target_node_uuid": "12478e09-9355-48a9-bb71-30b8547ad21d",
+   "target_node_name": "No copy kept offline or in the cloud",
+   "fact": "Nightly backups has a weakness because no copy is kept offline or in the cloud."
+  },
+  {
+   "source_node_uuid": "f29a4534-4a3a-41c5-aa8b-5ed35b90e314",
+   "source_node_name": "Payment Provider",
+   "name": "HAS_ACCESS_TO",
+   "target_node_uuid": "1c02cf93-5947-4430-b0af-4068f4576c21",
+   "target_node_name": "POS terminals",
+   "fact": "The Payment Provider supplies the card terminal for the shop."
+  },
+  {
+   "source_node_uuid": "7d60a963-9723-425f-a9dd-dca7203f380e",
+   "source_node_name": "Shared admin account",
+   "name": "HAS_WEAKNESS",
+   "target_node_uuid": "a5d56604-10d5-4188-96b9-9c1669f11071",
+   "target_node_name": "Password not changed in four years",
+   "fact": "The Shared admin account has a weakness because its password has not changed in four years."
+  },
+  {
+   "source_node_uuid": "7d60a963-9723-425f-a9dd-dca7203f380e",
+   "source_node_name": "Shared admin account",
+   "name": "HAS_WEAKNESS",
+   "target_node_uuid": "598fdbae-2e60-4e86-a635-b92339b746b1",
+   "target_node_name": "No MFA on Shared admin account",
+   "fact": "The Shared admin account has a weakness because it does not have MFA."
+  },
+  {
+   "source_node_uuid": "7d60a963-9723-425f-a9dd-dca7203f380e",
+   "source_node_name": "Shared admin account",
+   "name": "HAS_WEAKNESS",
+   "target_node_uuid": "b27e72a2-d5f2-4aca-87a3-9f9b3fd4f903",
+   "target_node_name": "Factory password",
+   "fact": "The Shared admin account has a weakness due to the Factory password being the same across multiple devices."
+  },
+  {
+   "source_node_uuid": "7d60a963-9723-425f-a9dd-dca7203f380e",
+   "source_node_name": "Shared admin account",
+   "name": "HAS_ACCESS_TO",
+   "target_node_uuid": "dd99d78e-f1fc-4162-b486-72c66e5fccfb",
+   "target_node_name": "NAS",
+   "fact": "The Shared admin account has access to the NAS."
+  },
+  {
+   "source_node_uuid": "7d60a963-9723-425f-a9dd-dca7203f380e",
+   "source_node_name": "Shared admin account",
+   "name": "HAS_ACCESS_TO",
+   "target_node_uuid": "1c02cf93-5947-4430-b0af-4068f4576c21",
+   "target_node_name": "POS terminals",
+   "fact": "The Shared admin account has access to the POS terminals."
+  },
+  {
+   "source_node_uuid": "7d60a963-9723-425f-a9dd-dca7203f380e",
+   "source_node_name": "Shared admin account",
+   "name": "HAS_ACCESS_TO",
+   "target_node_uuid": "b3d914f0-f9e5-4ec9-a9e7-bd941a607ba7",
+   "target_node_name": "Office PCs",
+   "fact": "The Shared admin account has access to the Office PCs."
+  },
+  {
+   "source_node_uuid": "6688fc54-f79f-438e-83e5-0ed568d0f5d6",
+   "source_node_name": "Accountant's RDP account",
+   "name": "HAS_WEAKNESS",
+   "target_node_uuid": "ff58fd86-c35c-4c7c-aa77-cf57d8b6770e",
+   "target_node_name": "No MFA on Accountant's RDP account",
+   "fact": "The Accountant's RDP account has a weakness because it does not have MFA."
+  },
+  {
+   "source_node_uuid": "6688fc54-f79f-438e-83e5-0ed568d0f5d6",
+   "source_node_name": "Accountant's RDP account",
+   "name": "HAS_ACCESS_TO",
+   "target_node_uuid": "b68be659-4a54-4b60-a944-61e5256a91f7",
+   "target_node_name": "Accounting PC",
+   "fact": "The Accountant's RDP account has access to the Accounting PC."
+  },
+  {
+   "source_node_uuid": "54f2d8bb-7b06-48b9-bfa1-e860831ee445",
+   "source_node_name": "Web shop admin account",
+   "name": "HAS_WEAKNESS",
+   "target_node_uuid": "5edf5f14-a2a1-4337-8efa-bef206c6dea2",
+   "target_node_name": "No MFA on Web shop admin account",
+   "fact": "The Web shop admin account has a weakness because it does not have MFA."
+  },
+  {
+   "source_node_uuid": "54f2d8bb-7b06-48b9-bfa1-e860831ee445",
+   "source_node_name": "Web shop admin account",
+   "name": "HAS_ACCESS_TO",
+   "target_node_uuid": "4a372c55-5942-47e5-848c-bc062fcd8209",
+   "target_node_name": "Web shop",
+   "fact": "The Web shop admin account has access to the Web shop."
+  },
+  {
+   "source_node_uuid": "9bbaef87-7589-4585-a184-aeef9cc721f1",
+   "source_node_name": "Email accounts",
+   "name": "HAS_WEAKNESS",
+   "target_node_uuid": "e4abac8a-d26e-463a-846f-ed7e647edc52",
+   "target_node_name": "No MFA on Email accounts",
+   "fact": "The Email accounts have a weakness because they do not have MFA."
+  },
+  {
+   "source_node_uuid": "9bbaef87-7589-4585-a184-aeef9cc721f1",
+   "source_node_name": "Email accounts",
+   "name": "HAS_ACCESS_TO",
+   "target_node_uuid": "1cbf2dad-1e88-4d17-b189-0d8ede79f7c7",
+   "target_node_name": "Office email",
+   "fact": "The Email accounts have access to the Office email."
+  },
+  {
+   "source_node_uuid": "2298cbda-e88f-48bc-94a7-7e9b7be7c46f",
+   "source_node_name": "Hosting control panel account",
+   "name": "HAS_WEAKNESS",
+   "target_node_uuid": "03176d17-d78c-4103-9747-4165cd4f04b1",
+   "target_node_name": "No MFA on Hosting control panel account",
+   "fact": "The Hosting control panel account has a weakness because it does not have MFA."
+  },
+  {
+   "source_node_uuid": "2298cbda-e88f-48bc-94a7-7e9b7be7c46f",
+   "source_node_name": "Hosting control panel account",
+   "name": "HAS_ACCESS_TO",
+   "target_node_uuid": "253274fe-de66-4d5a-b676-a61fd3012fb0",
+   "target_node_name": "Owner's laptop",
+   "fact": "The Hosting control panel account has access to the Owner's laptop."
+  },
+  {
+   "source_node_uuid": "214ea4ca-da92-4707-b98c-5af1837b55fc",
+   "source_node_name": "Shop Manager",
+   "name": "HAS_ACCESS_TO",
+   "target_node_uuid": "7d60a963-9723-425f-a9dd-dca7203f380e",
+   "target_node_name": "Shared admin account",
+   "fact": "The Shop Manager has access to the Shared admin account."
+  },
+  {
+   "source_node_uuid": "214ea4ca-da92-4707-b98c-5af1837b55fc",
+   "source_node_name": "Shop Manager",
+   "name": "HAS_ACCESS_TO",
+   "target_node_uuid": "4a372c55-5942-47e5-848c-bc062fcd8209",
+   "target_node_name": "Web shop",
+   "fact": "The Shop Manager has access to the Web shop."
+  },
+  {
+   "source_node_uuid": "214ea4ca-da92-4707-b98c-5af1837b55fc",
+   "source_node_name": "Shop Manager",
+   "name": "USES",
+   "target_node_uuid": "1c02cf93-5947-4430-b0af-4068f4576c21",
+   "target_node_name": "POS terminals",
+   "fact": "The Shop Manager uses the POS terminals."
+  },
+  {
+   "source_node_uuid": "30a505fa-2d8e-4d2d-8aa8-561978a1cff9",
+   "source_node_name": "Cashiers (4)",
+   "name": "USES",
+   "target_node_uuid": "1c02cf93-5947-4430-b0af-4068f4576c21",
+   "target_node_name": "POS terminals",
+   "fact": "The Cashiers use the POS terminals."
+  },
+  {
+   "source_node_uuid": "9448c0c9-7cff-4d8c-ac66-8371c8c77d1a",
+   "source_node_name": "Warehouse Clerk",
+   "name": "USES",
+   "target_node_uuid": "04d11fa9-e4fc-4aa8-859e-1541a4b62b14",
+   "target_node_name": "Warehouse PC",
+   "fact": "The Warehouse Clerk uses the Warehouse PC."
+  },
+  {
+   "source_node_uuid": "34de4099-6a8b-42bd-b43b-ef919bb4c162",
+   "source_node_name": "IT Contractor's TeamViewer access",
+   "name": "HAS_ACCESS_TO",
+   "target_node_uuid": "dd99d78e-f1fc-4162-b486-72c66e5fccfb",
+   "target_node_name": "NAS",
+   "fact": "IT Contractor's TeamViewer access has unattended access to the NAS."
+  },
+  {
+   "source_node_uuid": "34de4099-6a8b-42bd-b43b-ef919bb4c162",
+   "source_node_name": "IT Contractor's TeamViewer access",
+   "name": "HAS_ACCESS_TO",
+   "target_node_uuid": "b68be659-4a54-4b60-a944-61e5256a91f7",
+   "target_node_name": "Accounting PC",
+   "fact": "IT Contractor's TeamViewer access has unattended access to the Accounting PC."
+  },
+  {
+   "source_node_uuid": "374a6589-1e70-44ac-a475-6c62d5e66638",
+   "source_node_name": "Bank call-back rule",
+   "name": "HAS_WEAKNESS",
+   "target_node_uuid": "53a9d8c5-4efc-4b16-b26a-a8139ba1d5d7",
+   "target_node_name": "Rule often skipped",
+   "fact": "Bank call-back rule has a weakness because it is often skipped when the Owner is busy."
+  },
+  {
+   "source_node_uuid": "d6b78d4b-18e0-4d8e-b0bc-623a447c779a",
+   "source_node_name": "Cashiers",
+   "name": "HAS_WEAKNESS",
+   "target_node_uuid": "6d0771ff-6dce-40fd-a9bd-d095ad12ff71",
+   "target_node_name": "Shared admin password",
+   "fact": "A disgruntled former employee knows the shared admin password."
+  },
+  {
+   "source_node_uuid": "382f83fe-7be3-4287-af8d-8000a89d2bda",
+   "source_node_name": "Bank fraud alerts",
+   "name": "MONITORED_BY",
+   "target_node_uuid": "ec45a8f4-9a52-4903-be61-28ddb0004e62",
+   "target_node_name": "Owner",
+   "fact": "Bank fraud alerts are emailed to the Owner about unusual transfers."
+  },
+  {
+   "source_node_uuid": "9fdf7bd3-2fb7-4d1f-a656-ea9ff1da7bd6",
+   "source_node_name": "Ransomware crews",
+   "name": "TARGETS",
+   "target_node_uuid": "18e8cbae-9264-4021-9897-f3ec706fc079",
+   "target_node_name": "Nightly backups",
+   "fact": "Ransomware crews target the Nightly backups."
+  },
+  {
+   "source_node_uuid": "9fdf7bd3-2fb7-4d1f-a656-ea9ff1da7bd6",
+   "source_node_name": "Ransomware crews",
+   "name": "TARGETS",
+   "target_node_uuid": "1d53875a-e14f-439f-a996-a5d8b8fef039",
+   "target_node_name": "Supplier price lists",
+   "fact": "Ransomware crews target the Supplier price lists."
+  },
+  {
+   "source_node_uuid": "9fdf7bd3-2fb7-4d1f-a656-ea9ff1da7bd6",
+   "source_node_name": "Ransomware crews",
+   "name": "TARGETS",
+   "target_node_uuid": "876f635a-5bff-4d95-a830-1eab89e23b75",
+   "target_node_name": "Payroll spreadsheet",
+   "fact": "Ransomware crews target the Payroll spreadsheet."
+  },
+  {
+   "source_node_uuid": "9fdf7bd3-2fb7-4d1f-a656-ea9ff1da7bd6",
+   "source_node_name": "Ransomware crews",
+   "name": "TARGETS",
+   "target_node_uuid": "80bd04a3-e9ea-4336-a908-2286dce90aec",
+   "target_node_name": "Accounting data",
+   "fact": "Ransomware crews target the Accounting data."
+  },
+  {
+   "source_node_uuid": "9fdf7bd3-2fb7-4d1f-a656-ea9ff1da7bd6",
+   "source_node_name": "Ransomware crews",
+   "name": "TARGETS",
+   "target_node_uuid": "aa6321b5-fa14-4ead-9900-53723bc34ed5",
+   "target_node_name": "Customer orders database",
+   "fact": "Ransomware crews target the Customer orders database."
+  },
+  {
+   "source_node_uuid": "9fdf7bd3-2fb7-4d1f-a656-ea9ff1da7bd6",
+   "source_node_name": "Ransomware crews",
+   "name": "TARGETS",
+   "target_node_uuid": "4a372c55-5942-47e5-848c-bc062fcd8209",
+   "target_node_name": "Web shop",
+   "fact": "Ransomware crews target the Web shop."
+  },
+  {
+   "source_node_uuid": "9fdf7bd3-2fb7-4d1f-a656-ea9ff1da7bd6",
+   "source_node_name": "Ransomware crews",
+   "name": "TARGETS",
+   "target_node_uuid": "1cbf2dad-1e88-4d17-b189-0d8ede79f7c7",
+   "target_node_name": "Office email",
+   "fact": "Ransomware crews break in through email."
+  },
+  {
+   "source_node_uuid": "9fdf7bd3-2fb7-4d1f-a656-ea9ff1da7bd6",
+   "source_node_name": "Ransomware crews",
+   "name": "TARGETS",
+   "target_node_uuid": "99a54304-9411-4cee-acdb-4dd460788313",
+   "target_node_name": "Remote Desktop",
+   "fact": "Ransomware crews break in through Remote Desktop."
+  },
+  {
+   "source_node_uuid": "af9794e2-d796-4321-b46d-330edce301c8",
+   "source_node_name": "Invoice scammers",
+   "name": "TARGETS",
+   "target_node_uuid": "1d53875a-e14f-439f-a996-a5d8b8fef039",
+   "target_node_name": "Supplier price lists",
+   "fact": "Invoice scammers target Supplier price lists."
+  },
+  {
+   "source_node_uuid": "af9794e2-d796-4321-b46d-330edce301c8",
+   "source_node_name": "Invoice scammers",
+   "name": "TARGETS",
+   "target_node_uuid": "876f635a-5bff-4d95-a830-1eab89e23b75",
+   "target_node_name": "Payroll spreadsheet",
+   "fact": "Invoice scammers target Payroll spreadsheet."
+  },
+  {
+   "source_node_uuid": "af9794e2-d796-4321-b46d-330edce301c8",
+   "source_node_name": "Invoice scammers",
+   "name": "TARGETS",
+   "target_node_uuid": "80bd04a3-e9ea-4336-a908-2286dce90aec",
+   "target_node_name": "Accounting data",
+   "fact": "Invoice scammers target Accounting data."
+  },
+  {
+   "source_node_uuid": "af9794e2-d796-4321-b46d-330edce301c8",
+   "source_node_name": "Invoice scammers",
+   "name": "TARGETS",
+   "target_node_uuid": "aa6321b5-fa14-4ead-9900-53723bc34ed5",
+   "target_node_name": "Customer orders database",
+   "fact": "Invoice scammers target Customer orders database."
+  },
+  {
+   "source_node_uuid": "af9794e2-d796-4321-b46d-330edce301c8",
+   "source_node_name": "Invoice scammers",
+   "name": "TARGETS",
+   "target_node_uuid": "4a372c55-5942-47e5-848c-bc062fcd8209",
+   "target_node_name": "Web shop",
+   "fact": "Invoice scammers target the Web shop."
+  },
+  {
+   "source_node_uuid": "ccc8b248-f9c6-448d-834f-9b5f235c5704",
+   "source_node_name": "Web shop attackers",
+   "name": "TARGETS",
+   "target_node_uuid": "18e8cbae-9264-4021-9897-f3ec706fc079",
+   "target_node_name": "Nightly backups",
+   "fact": "Web shop attackers target the Nightly backups."
+  },
+  {
+   "source_node_uuid": "ccc8b248-f9c6-448d-834f-9b5f235c5704",
+   "source_node_name": "Web shop attackers",
+   "name": "TARGETS",
+   "target_node_uuid": "1d53875a-e14f-439f-a996-a5d8b8fef039",
+   "target_node_name": "Supplier price lists",
+   "fact": "Web shop attackers target the Supplier price lists."
+  },
+  {
+   "source_node_uuid": "ccc8b248-f9c6-448d-834f-9b5f235c5704",
+   "source_node_name": "Web shop attackers",
+   "name": "TARGETS",
+   "target_node_uuid": "876f635a-5bff-4d95-a830-1eab89e23b75",
+   "target_node_name": "Payroll spreadsheet",
+   "fact": "Web shop attackers target the Payroll spreadsheet."
+  },
+  {
+   "source_node_uuid": "ccc8b248-f9c6-448d-834f-9b5f235c5704",
+   "source_node_name": "Web shop attackers",
+   "name": "TARGETS",
+   "target_node_uuid": "80bd04a3-e9ea-4336-a908-2286dce90aec",
+   "target_node_name": "Accounting data",
+   "fact": "Web shop attackers target the Accounting data."
+  },
+  {
+   "source_node_uuid": "ccc8b248-f9c6-448d-834f-9b5f235c5704",
+   "source_node_name": "Web shop attackers",
+   "name": "TARGETS",
+   "target_node_uuid": "4a372c55-5942-47e5-848c-bc062fcd8209",
+   "target_node_name": "Web shop",
+   "fact": "Web shop attackers target the Web shop."
+  },
+  {
+   "source_node_uuid": "ccc8b248-f9c6-448d-834f-9b5f235c5704",
+   "source_node_name": "Web shop attackers",
+   "name": "TARGETS",
+   "target_node_uuid": "aa6321b5-fa14-4ead-9900-53723bc34ed5",
+   "target_node_name": "Customer orders database",
+   "fact": "Web shop attackers steal customer data through the outdated plugin."
+  },
+  {
+   "source_node_uuid": "5dff3c27-10e5-4a60-9d14-628ae7175211",
+   "source_node_name": "Disgruntled former employee",
+   "name": "TARGETS",
+   "target_node_uuid": "1d53875a-e14f-439f-a996-a5d8b8fef039",
+   "target_node_name": "Supplier price lists",
+   "fact": "Disgruntled former employee targets Supplier price lists."
+  },
+  {
+   "source_node_uuid": "5dff3c27-10e5-4a60-9d14-628ae7175211",
+   "source_node_name": "Disgruntled former employee",
+   "name": "TARGETS",
+   "target_node_uuid": "876f635a-5bff-4d95-a830-1eab89e23b75",
+   "target_node_name": "Payroll spreadsheet",
+   "fact": "Disgruntled former employee targets Payroll spreadsheet."
+  },
+  {
+   "source_node_uuid": "5dff3c27-10e5-4a60-9d14-628ae7175211",
+   "source_node_name": "Disgruntled former employee",
+   "name": "TARGETS",
+   "target_node_uuid": "80bd04a3-e9ea-4336-a908-2286dce90aec",
+   "target_node_name": "Accounting data",
+   "fact": "Disgruntled former employee targets Accounting data."
+  },
+  {
+   "source_node_uuid": "5dff3c27-10e5-4a60-9d14-628ae7175211",
+   "source_node_name": "Disgruntled former employee",
+   "name": "TARGETS",
+   "target_node_uuid": "aa6321b5-fa14-4ead-9900-53723bc34ed5",
+   "target_node_name": "Customer orders database",
+   "fact": "Disgruntled former employee targets Customer orders database."
+  },
+  {
+   "source_node_uuid": "5dff3c27-10e5-4a60-9d14-628ae7175211",
+   "source_node_name": "Disgruntled former employee",
+   "name": "TARGETS",
+   "target_node_uuid": "4a372c55-5942-47e5-848c-bc062fcd8209",
+   "target_node_name": "Web shop",
+   "fact": "A disgruntled former employee targets the Web shop."
+  },
+  {
+   "source_node_uuid": "307058e4-a89a-4013-bb55-e0b6da8a6f79",
+   "source_node_name": "Incident response plan",
+   "name": "HAS_WEAKNESS",
+   "target_node_uuid": "995b235b-50d8-4020-a2e8-8df140d28d6e",
+   "target_node_name": "No one named to handle problems at night or on weekends",
+   "fact": "Incident response plan does not say who informs customers if their data leaks."
+  }
+ ]
+}

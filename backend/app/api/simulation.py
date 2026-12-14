@@ -211,6 +211,7 @@ def create_simulation():
             graph_id=graph_id,
             enable_twitter=data.get('enable_twitter', True),
             enable_reddit=data.get('enable_reddit', True),
+            mode=getattr(project, 'mode', 'social') or 'social',
         )
         
         return jsonify({
@@ -259,6 +260,13 @@ def _check_simulation_prepared(simulation_id: str) -> tuple:
         "reddit_profiles.json",
         "twitter_profiles.csv"
     ]
+    try:
+        import json as _json
+        with open(os.path.join(simulation_dir, "state.json"), 'r', encoding='utf-8') as _f:
+            if _json.load(_f).get("mode") == "cyber":
+                required_files = ["state.json", "cyber_config.json", "cyber_agents.json", "cyber_world.json"]
+    except (OSError, ValueError):
+        pass
     
     # Check if files exist
     existing_files = []
@@ -496,6 +504,8 @@ def prepare_simulation():
         state.status = SimulationStatus.PREPARING
         manager._save_simulation_state(state)
         
+        sim_mode = state.mode
+
         # Define background task
         def run_prepare():
             try:
@@ -571,16 +581,26 @@ def prepare_simulation():
                         progress_detail=progress_detail_data
                     )
                 
-                result_state = manager.prepare_simulation(
-                    simulation_id=simulation_id,
-                    simulation_requirement=simulation_requirement,
-                    document_text=document_text,
-                    defined_entity_types=entity_types_list,
-                    use_llm_for_profiles=use_llm_for_profiles,
-                    progress_callback=progress_callback,
-                    parallel_profile_count=parallel_profile_count,
-                    storage=storage,
-                )
+                if sim_mode == "cyber":
+                    result_state = manager.prepare_cyber_simulation(
+                        simulation_id=simulation_id,
+                        simulation_requirement=simulation_requirement,
+                        use_llm_for_profiles=use_llm_for_profiles,
+                        progress_callback=progress_callback,
+                        storage=storage,
+                        seed=data.get('seed'),
+                    )
+                else:
+                    result_state = manager.prepare_simulation(
+                        simulation_id=simulation_id,
+                        simulation_requirement=simulation_requirement,
+                        document_text=document_text,
+                        defined_entity_types=entity_types_list,
+                        use_llm_for_profiles=use_llm_for_profiles,
+                        progress_callback=progress_callback,
+                        parallel_profile_count=parallel_profile_count,
+                        storage=storage,
+                    )
                 
                 # Task complete
                 task_manager.complete_task(
@@ -1529,6 +1549,12 @@ def start_simulation():
                 "success": False,
                 "error": f"Simulation does not exist: {simulation_id}"
             }), 404
+
+        if state.mode == "cyber":
+            return jsonify({
+                "success": False,
+                "error": "Cyber simulations do not use the social-media runner; the cyber round engine comes in Phase 3"
+            }), 400
 
         force_restarted = False
         

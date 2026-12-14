@@ -42,3 +42,28 @@ Working name: Cyber Swarm (the final name is still to be chosen). Plan: [docs/CY
 - **Fictional example** `examples/ferreteria-norte/` with an answer key, and two tools:
   `scripts/cyber/pipeline.py` (upload, build, prepare, run, report from the command line) and
   `scripts/cyber/check_graph.py` (score a graph against an answer key).
+
+## Phase 2: security agents (2026-12-14)
+
+- **World model** (`backend/app/cyber/world.py`): turns the security graph into what the agents use: entry points
+  reachable from the Internet, crown-jewel data ranked by sensitivity, and each thing's weaknesses, controls,
+  alert sources, who watches the alerts, who has access, and what each threat actor targets. Near-identical
+  names of the same type are merged ("Remote Desktop (RDP)" and "Remote Desktop").
+- **ATT&CK list** (`backend/app/cyber/attack.py`): 45 Enterprise techniques by ID, name and tactic, plus 13
+  defensive actions. Agents may only name techniques from this list; nothing produces exploit code.
+- **Agents** (`backend/app/cyber/agents.py`):
+  - red team: one attacker per threat actor in the documents, matched to an archetype (opportunist,
+    payment fraudster, ransomware crew, malicious insider, targeted group) and adjusted by the actor's skill.
+    Insiders start knowing shared passwords. With no threat actors in the documents, two defaults are used;
+  - blue team: security analyst, sysadmin, web developer, incident lead and owner/approver, each filled by a role
+    from the documents, by another role as a fallback, or marked **unstaffed** (a gap the report will show),
+    with availability, response delay and the alerts each one actually watches;
+  - staff: every role, with habits for the phishing mode (click risk, reporting rate, workload, payments, admin access);
+  - referee: neutral, with the run's seed.
+  - Without the LLM the roster is the same every time. With it, each agent gets a short persona and red agents get
+    up to three opening moves, checked against the allowed techniques, systems and people.
+- **Prepare** for cyber projects: `/api/simulation/prepare` writes `cyber_world.json`, `cyber_agents.json` and
+  `cyber_config.json` (seed, safety rules) instead of the OASIS files; `/profiles` returns the agents. Starting a
+  cyber simulation is refused until the Phase 3 engine exists.
+- `scripts/cyber/pipeline.py prepare` prints the roster (`--seed`, `--no-llm`); `scripts/cyber/show_agents.py`
+  builds it offline from `examples/ferreteria-norte/sample-graph.json`.

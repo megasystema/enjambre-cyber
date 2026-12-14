@@ -49,6 +49,9 @@ class SimulationState:
     # Platform enabled state
     enable_twitter: bool = True
     enable_reddit: bool = True
+
+    # Project mode: "social" (OASIS) or "cyber" (security agents)
+    mode: str = "social"
     
     # Status
     status: SimulationStatus = SimulationStatus.CREATED
@@ -82,6 +85,7 @@ class SimulationState:
             "graph_id": self.graph_id,
             "enable_twitter": self.enable_twitter,
             "enable_reddit": self.enable_reddit,
+            "mode": self.mode,
             "status": self.status.value,
             "entities_count": self.entities_count,
             "profiles_count": self.profiles_count,
@@ -102,6 +106,7 @@ class SimulationState:
             "simulation_id": self.simulation_id,
             "project_id": self.project_id,
             "graph_id": self.graph_id,
+            "mode": self.mode,
             "status": self.status.value,
             "entities_count": self.entities_count,
             "profiles_count": self.profiles_count,
@@ -173,6 +178,7 @@ class SimulationManager:
             graph_id=data.get("graph_id", ""),
             enable_twitter=data.get("enable_twitter", True),
             enable_reddit=data.get("enable_reddit", True),
+            mode=data.get("mode", "social"),
             status=SimulationStatus(data.get("status", "created")),
             entities_count=data.get("entities_count", 0),
             profiles_count=data.get("profiles_count", 0),
@@ -196,6 +202,7 @@ class SimulationManager:
         graph_id: str,
         enable_twitter: bool = True,
         enable_reddit: bool = True,
+        mode: str = "social",
     ) -> SimulationState:
         """
         Create new simulation
@@ -217,9 +224,12 @@ class SimulationManager:
             project_id=project_id,
             graph_id=graph_id,
             enable_twitter=enable_twitter,
-            enable_reddit=enable_reddit,
+            enable_reddit=enable_reddit and mode != "cyber",
+            mode=mode,
             status=SimulationStatus.CREATED,
         )
+        if mode == "cyber":
+            state.enable_twitter = False
         
         self._save_simulation_state(state)
         logger.info(f"Create simulation: {simulation_id}, project={project_id}, graph={graph_id}")
@@ -480,6 +490,102 @@ class SimulationManager:
         
         return simulations
     
+    def prepare_cyber_simulation(
+        self,
+        simulation_id: str,
+        simulation_requirement: str,
+        use_llm_for_profiles: bool = True,
+        progress_callback: Optional[callable] = None,
+        storage: 'GraphStorage' = None,
+        seed: Optional[int] = None,
+    ) -> SimulationState:
+        """
+        Prepare a cyber-mode simulation (Phase 2): build the world model from the security
+        graph, then the red/blue/staff/referee agents. Writes cyber_world.json,
+        cyber_agents.json and cyber_config.json. No OASIS files are made.
+        """
+        from ..cyber.world import build_world
+        from ..cyber.agents import build_roster, roster_agents, roster_summary
+        from ..cyber import SAFETY_RULES
+        from ..utils.llm_client import LLMClient
+
+        state = self._load_simulation_state(simulation_id)
+        if not state:
+            raise ValueError(f"Simulation does not exist: {simulation_id}")
+        if not storage:
+            raise ValueError("storage (GraphStorage) is required for prepare_cyber_simulation")
+
+        def report(stage, progress, message, **kwargs):
+            if progress_callback:
+                progress_callback(stage, progress, message, **kwargs)
+
+        try:
+            state.status = SimulationStatus.PREPARING
+            self._save_simulation_state(state)
+            sim_dir = self._get_simulation_dir(simulation_id)
+
+            report("reading", 0, "Reading the security graph...")
+            world = build_world(storage.get_graph_data(state.graph_id))
+            state.entities_count = world["stats"]["entities"]
+            state.entity_types = sorted(world["stats"]["types"].keys())
+            report("reading", 100, f"Completed, {state.entities_count} entities",
+                   current=state.entities_count, total=state.entities_count)
+            if not world["entities"]:
+                state.status = SimulationStatus.FAILED
+                state.error = "The graph is empty; build the security graph first"
+                self._save_simulation_state(state)
+                return state
+
+            if seed is None:
+                seed = int(simulation_id.replace("sim_", "")[:8], 16) % 1_000_000
+            llm = LLMClient() if use_llm_for_profiles else None
+
+            def agent_progress(current, total, name):
+                report("generating_profiles", int(current / max(total, 1) * 100), name,
+                       current=current, total=total, item_name=name)
+
+            report("generating_profiles", 0, "Building agents...")
+            roster = build_roster(world, seed=seed, llm_client=llm, progress=agent_progress)
+            agents = roster_agents(roster)
+            state.profiles_count = len(agents)
+
+            report("generating_config", 30, "Saving agents and scenario...", current=1, total=2)
+            with open(os.path.join(sim_dir, "cyber_world.json"), "w", encoding="utf-8") as f:
+                json.dump(world, f, ensure_ascii=False, indent=2)
+            with open(os.path.join(sim_dir, "cyber_agents.json"), "w", encoding="utf-8") as f:
+                json.dump(roster, f, ensure_ascii=False, indent=2)
+            config = {
+                "simulation_id": simulation_id,
+                "mode": "cyber",
+                "scenario": simulation_requirement,
+                "seed": seed,
+                "max_rounds": 12,
+                "runs": 1,
+                "teams": {team: [a["id"] for a in roster[team]] for team in ("red", "blue", "staff")},
+                "summary": roster_summary(roster),
+                "safety_rules": SAFETY_RULES,
+                "created_at": datetime.now().isoformat(),
+            }
+            with open(os.path.join(sim_dir, "cyber_config.json"), "w", encoding="utf-8") as f:
+                json.dump(config, f, ensure_ascii=False, indent=2)
+
+            state.config_generated = True
+            state.config_reasoning = (f"Cyber roster: {len(roster['red'])} attackers, "
+                                      f"{sum(1 for a in roster['blue'] if a['staffed'])}/{len(roster['blue'])} defender roles staffed, "
+                                      f"{len(roster['staff'])} staff, seed {seed}")
+            state.status = SimulationStatus.READY
+            self._save_simulation_state(state)
+            report("generating_config", 100, "Ready", current=2, total=2)
+            logger.info(f"Cyber simulation prepared: {simulation_id}, agents={state.profiles_count}")
+            return state
+
+        except Exception as e:
+            logger.error(f"Cyber simulation preparation failed: {simulation_id}, error={str(e)}")
+            state.status = SimulationStatus.FAILED
+            state.error = str(e)
+            self._save_simulation_state(state)
+            raise
+
     def get_profiles(self, simulation_id: str, platform: str = "reddit") -> List[Dict[str, Any]]:
         """Get Agent Profiles for simulation"""
         state = self._load_simulation_state(simulation_id)
@@ -487,6 +593,13 @@ class SimulationManager:
             raise ValueError(f"Simulation does not exist: {simulation_id}")
         
         sim_dir = self._get_simulation_dir(simulation_id)
+        if state.mode == "cyber":
+            path = os.path.join(sim_dir, "cyber_agents.json")
+            if not os.path.exists(path):
+                return []
+            from ..cyber.agents import roster_agents
+            with open(path, 'r', encoding='utf-8') as f:
+                return roster_agents(json.load(f))
         profile_path = os.path.join(sim_dir, f"{platform}_profiles.json")
         
         if not os.path.exists(profile_path):
