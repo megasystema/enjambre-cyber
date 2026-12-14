@@ -63,10 +63,20 @@ def build_context(sim_dir: str, agent_id: str, seed: Optional[int] = None) -> Di
     results = _load(os.path.join(sim_dir, "cyber_results.json"))
     report = _load(os.path.join(sim_dir, "cyber_report.json"))
     drill = _load(os.path.join(sim_dir, "cyber_drill.json"))
+    phish = _load(os.path.join(sim_dir, "cyber_phishing.json"))
     if agent_id == "analyst":
-        if not (results or report or drill):
-            raise ValueError("Run a batch, generate the report or run a drill first")
+        if not (results or report or drill or phish):
+            raise ValueError("Run a batch, generate the report, run a drill or a phishing analysis first")
         facts = {}
+        if phish:
+            facts["phishing_awareness"] = {
+                "roles_most_risky_first": [{k: r[k] for k in ("name", "headcount", "training", "risk", "share",
+                                                              "top_lure", "training_effect", "already_trained")}
+                                           for r in phish["roles"]],
+                "campaign_runs": phish["runs"],
+                "serious_damage_per_campaign_today": phish["baseline"]["serious_per_campaign"],
+                "serious_damage_per_campaign_with_each_change_best_first": {
+                    t["label"]: t["serious_per_campaign"] for t in phish["tests"].values()}}
         if drill:
             def outcome(b):
                 n, r, mh = b["runs"], b["reached"], b["median_hours"]

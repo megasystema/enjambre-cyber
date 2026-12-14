@@ -150,3 +150,25 @@ Working name: Cyber Swarm (the final name is still to be chosen). Plan: [docs/CY
   ransomware runs. All four improvements together cut the time until the attacker is shut out in every scenario
   (ransomware 108 -> 68 h, invoice fraud 120 -> 32 h by the rules reading of the plan).
   Sample report: `examples/ferreteria-norte/sample-drill.md`.
+
+## Phase 6: phishing awareness (2026-12-14)
+
+- **Phishing awareness** (`backend/app/cyber/phishing.py`, `POST /api/simulation/<id>/cyber/phishing`,
+  `pipeline.py phishing`): seven kinds of phishing message (supplier bank-details change, invoice attachment,
+  password expiry, "urgent request from the owner", fake IT support, parcel delivery, web shop admin alert), each
+  matched to the roles it fits.
+- **Roles ranked by risk and training effect:** risk = chance each person in the role falls for a message x
+  chance it turns into damage (after the organisation's controls: multi-factor sign-in, the bank call-back rule
+  and whether it is skipped, antivirus) x how bad that is. Training effect = the risk removed if the role gets
+  regular training. Training levels come from the model, or from the documents' roles table.
+- **Simulated campaigns** with seeded dice (default 200): every message to everyone it fits, in random order;
+  reports warn the others. Then the same campaigns with each role trained, everyone trained, and four settings
+  (MFA, enforced call-back, attachment filter, report button).
+- **Training examples** of each kind of message for the most exposed role, written by the AI or from templates:
+  marked SIMULATION in the subject and body, links and attachments removed, sender domains ending in `.invalid`,
+  with the red flags and what to do. The summary is written from the numbers in code (an AI summary mixed up
+  which change gave which figure).
+- The chat analyst can answer questions about it.
+- Sample company: the 4 cashiers carry the most risk (35%) and are the best first training (risk 10.81 -> 5.41);
+  serious damage per campaign falls from 5.29 to 2.31 with everyone trained and to 1.08 with the settings too.
+  Sample report: `examples/ferreteria-norte/sample-phishing.md`.

@@ -201,3 +201,40 @@ def cyber_drill_get(simulation_id):
         return jsonify({"success": False, "error": "No drill yet: POST to this address to run one"}), 404
     return jsonify({"success": True, "data": {"findings": d["findings"], "summary": d.get("summary"),
                                               "markdown": d["markdown"]}})
+
+
+@simulation_bp.route('/<simulation_id>/cyber/phishing', methods=['POST'])
+def cyber_phishing(simulation_id):
+    """Phishing awareness (mode C): roles ranked by risk and training effect, plus SIMULATION training examples."""
+    manager, state, err = _cyber_sim(simulation_id)
+    if err:
+        return err
+    data = request.get_json() or {}
+    from ..cyber import phishing
+    try:
+        runs = _int(data, "runs", 200, 10, 2000)
+        seed = _int(data, "seed", 1, 0, 10 ** 9)
+        examples_n = _int(data, "examples", 7, 0, 7)
+    except ValueError as e:
+        return jsonify({"success": False, "error": str(e)}), 400
+    from ..models.project import ProjectManager
+    text = ProjectManager.get_extracted_text(state.project_id) or ""
+    try:
+        a = phishing.generate(manager._get_simulation_dir(simulation_id), text, runs=runs, seed=seed,
+                              use_llm=bool(data.get("use_llm", True)), examples_n=examples_n)
+    except FileNotFoundError:
+        return jsonify({"success": False, "error": "Prepare the simulation first"}), 400
+    return jsonify({"success": True, "data": {"roles": a["roles"], "summary": a["summary"],
+                                              "examples": a["examples"], "markdown": a["markdown"]}})
+
+
+@simulation_bp.route('/<simulation_id>/cyber/phishing', methods=['GET'])
+def cyber_phishing_get(simulation_id):
+    manager, state, err = _cyber_sim(simulation_id)
+    if err:
+        return err
+    a = runner.load_json(os.path.join(manager._get_simulation_dir(simulation_id), "cyber_phishing.json"))
+    if not a:
+        return jsonify({"success": False, "error": "No phishing analysis yet: POST to this address to run one"}), 404
+    return jsonify({"success": True, "data": {"roles": a["roles"], "summary": a.get("summary"),
+                                              "examples": a["examples"], "markdown": a["markdown"]}})
