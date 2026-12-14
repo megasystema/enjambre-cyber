@@ -193,6 +193,7 @@ CPU-only mode works but is significantly slower for LLM inference. For lighter s
 ## License
 
 AGPL-3.0 — same as the original MiroFish project. See [LICENSE](./LICENSE).
+Credits and this fork's changes: [NOTICE.md](./NOTICE.md) and [CHANGES.md](./CHANGES.md).
 
 ## Credits & Attribution
 

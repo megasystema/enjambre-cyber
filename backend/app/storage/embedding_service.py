@@ -1,8 +1,12 @@
 """
-EmbeddingService — local embedding via Ollama API
+EmbeddingService — text embeddings from Ollama or an OpenAI-style API
 
-Replaces Zep Cloud's built-in embedding with local nomic-embed-text model.
-Uses Ollama's /api/embed endpoint for vector generation (768 dimensions).
+Replaces Zep Cloud's built-in embedding.
+- provider "ollama": local nomic-embed-text through Ollama's /api/embed endpoint.
+- provider "openai": any OpenAI-style /embeddings endpoint (e.g. text-embedding-3-small),
+  asking for Config.EMBEDDING_DIMENSIONS so vectors fit the Neo4j indexes (768).
+Vectors from different providers or models are not comparable: a graph built with one
+must be searched with the same one.
 """
 
 import time
@@ -18,7 +22,7 @@ logger = logging.getLogger('mirofish.embedding')
 
 
 class EmbeddingService:
-    """Generate embeddings using local Ollama server."""
+    """Generate embeddings using Ollama or an OpenAI-style API."""
 
     def __init__(
         self,
@@ -26,12 +30,22 @@ class EmbeddingService:
         base_url: Optional[str] = None,
         max_retries: int = 3,
         timeout: int = 30,
+        provider: Optional[str] = None,
     ):
+        self.provider = (provider or Config.EMBEDDING_PROVIDER).lower()
+        if self.provider not in ("ollama", "openai"):
+            raise EmbeddingError(f"Unknown embedding provider: {self.provider}")
         self.model = model or Config.EMBEDDING_MODEL
         self.base_url = (base_url or Config.EMBEDDING_BASE_URL).rstrip('/')
         self.max_retries = max_retries
         self.timeout = timeout
-        self._embed_url = f"{self.base_url}/api/embed"
+        self.dimensions = Config.EMBEDDING_DIMENSIONS
+        if self.provider == "openai":
+            self._embed_url = f"{self.base_url}/embeddings"
+            self._headers = {"Authorization": f"Bearer {Config.EMBEDDING_API_KEY}"}
+        else:
+            self._embed_url = f"{self.base_url}/api/embed"
+            self._headers = {}
 
         # Simple in-memory cache (text -> embedding vector)
         # Using dict instead of lru_cache because lists aren't hashable
@@ -49,7 +63,7 @@ class EmbeddingService:
             768-dimensional float vector
 
         Raises:
-            EmbeddingError: If Ollama request fails after retries
+            EmbeddingError: If the embedding request fails after retries
         """
         if not text or not text.strip():
             raise EmbeddingError("Cannot embed empty text")
@@ -72,7 +86,7 @@ class EmbeddingService:
         """
         Generate embeddings for multiple texts.
 
-        Processes in batches to avoid overwhelming Ollama.
+        Processes in batches to keep requests small.
 
         Args:
             texts: List of input texts
@@ -98,7 +112,7 @@ class EmbeddingService:
                 uncached_texts.append(text)
             else:
                 # Empty text — zero vector
-                results[i] = [0.0] * 768
+                results[i] = [0.0] * self.dimensions
 
         # Batch-embed uncached texts
         if uncached_texts:
@@ -117,10 +131,10 @@ class EmbeddingService:
 
     def _request_embeddings(self, texts: List[str]) -> List[List[float]]:
         """
-        Make HTTP request to Ollama /api/embed endpoint with retry.
+        Make HTTP request to the embedding endpoint with retry.
 
         Args:
-            texts: List of texts to embed (Ollama supports batch in single request)
+            texts: List of texts to embed (one batch per request)
 
         Returns:
             List of embedding vectors
@@ -129,6 +143,8 @@ class EmbeddingService:
             "model": self.model,
             "input": texts,
         }
+        if self.provider == "openai":
+            payload["dimensions"] = self.dimensions
 
         last_error = None
         for attempt in range(self.max_retries):
@@ -136,15 +152,25 @@ class EmbeddingService:
                 response = requests.post(
                     self._embed_url,
                     json=payload,
+                    headers=self._headers,
                     timeout=self.timeout,
                 )
                 response.raise_for_status()
                 data = response.json()
 
-                embeddings = data.get("embeddings", [])
+                if self.provider == "openai":
+                    items = sorted(data["data"], key=lambda d: d["index"])
+                    embeddings = [d["embedding"] for d in items]
+                else:
+                    embeddings = data.get("embeddings", [])
                 if len(embeddings) != len(texts):
                     raise EmbeddingError(
                         f"Expected {len(texts)} embeddings, got {len(embeddings)}"
+                    )
+                if embeddings and len(embeddings[0]) != self.dimensions:
+                    raise EmbeddingError(
+                        f"Model {self.model} returned {len(embeddings[0])}-dimension vectors; "
+                        f"the graph indexes need {self.dimensions} (EMBEDDING_DIMENSIONS)"
                     )
 
                 return embeddings
@@ -152,24 +178,24 @@ class EmbeddingService:
             except requests.exceptions.ConnectionError as e:
                 last_error = e
                 logger.warning(
-                    f"Ollama connection failed (attempt {attempt + 1}/{self.max_retries}): {e}"
+                    f"{self.provider} embedding connection failed (attempt {attempt + 1}/{self.max_retries}): {e}"
                 )
             except requests.exceptions.Timeout as e:
                 last_error = e
                 logger.warning(
-                    f"Ollama request timed out (attempt {attempt + 1}/{self.max_retries})"
+                    f"{self.provider} embedding request timed out (attempt {attempt + 1}/{self.max_retries})"
                 )
             except requests.exceptions.HTTPError as e:
                 last_error = e
-                logger.error(f"Ollama HTTP error: {e.response.status_code} - {e.response.text}")
+                logger.error(f"{self.provider} embedding HTTP error: {e.response.status_code} - {e.response.text}")
                 if e.response.status_code >= 500:
                     # Server error — retry
                     pass
                 else:
                     # Client error (4xx) — don't retry
-                    raise EmbeddingError(f"Ollama embedding failed: {e}") from e
+                    raise EmbeddingError(f"{self.provider} embedding failed: {e}") from e
             except (KeyError, ValueError) as e:
-                raise EmbeddingError(f"Invalid Ollama response: {e}") from e
+                raise EmbeddingError(f"Invalid {self.provider} embedding response: {e}") from e
 
             # Exponential backoff
             if attempt < self.max_retries - 1:
@@ -178,7 +204,7 @@ class EmbeddingService:
                 time.sleep(wait)
 
         raise EmbeddingError(
-            f"Ollama embedding failed after {self.max_retries} retries: {last_error}"
+            f"{self.provider} embedding failed after {self.max_retries} retries: {last_error}"
         )
 
     def _cache_put(self, text: str, vector: List[float]) -> None:
@@ -191,7 +217,7 @@ class EmbeddingService:
         self._cache[text] = vector
 
     def health_check(self) -> bool:
-        """Check if Ollama embedding endpoint is reachable."""
+        """Check if the embedding endpoint is reachable."""
         try:
             vec = self.embed("health check")
             return len(vec) > 0

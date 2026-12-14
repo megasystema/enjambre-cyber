@@ -38,8 +38,19 @@ class Config:
     NEO4J_PASSWORD = os.environ.get('NEO4J_PASSWORD', 'mirofish')
 
     # Embedding configuration
-    EMBEDDING_MODEL = os.environ.get('EMBEDDING_MODEL', 'nomic-embed-text')
-    EMBEDDING_BASE_URL = os.environ.get('EMBEDDING_BASE_URL', 'http://localhost:11434')
+    # EMBEDDING_PROVIDER: "ollama" (local /api/embed) or "openai" (any OpenAI-style /embeddings API).
+    EMBEDDING_PROVIDER = os.environ.get('EMBEDDING_PROVIDER', 'ollama').strip().lower()
+    _OPENAI_EMBEDDING = EMBEDDING_PROVIDER == 'openai'
+    EMBEDDING_MODEL = os.environ.get(
+        'EMBEDDING_MODEL', 'text-embedding-3-small' if _OPENAI_EMBEDDING else 'nomic-embed-text')
+    EMBEDDING_BASE_URL = os.environ.get(
+        'EMBEDDING_BASE_URL',
+        os.environ.get('LLM_BASE_URL', 'https://api.openai.com/v1') if _OPENAI_EMBEDDING
+        else 'http://localhost:11434')
+    EMBEDDING_API_KEY = os.environ.get('EMBEDDING_API_KEY') or os.environ.get('LLM_API_KEY')
+    # The Neo4j vector indexes are built for 768 dimensions; OpenAI's text-embedding-3
+    # models can shorten their vectors to this size.
+    EMBEDDING_DIMENSIONS = int(os.environ.get('EMBEDDING_DIMENSIONS', '768'))
 
     # File upload configuration
     MAX_CONTENT_LENGTH = 50 * 1024 * 1024  # 50MB
@@ -79,4 +90,8 @@ class Config:
             errors.append("NEO4J_URI not configured")
         if not cls.NEO4J_PASSWORD:
             errors.append("NEO4J_PASSWORD not configured")
+        if cls.EMBEDDING_PROVIDER not in ('ollama', 'openai'):
+            errors.append("EMBEDDING_PROVIDER must be 'ollama' or 'openai'")
+        if cls.EMBEDDING_PROVIDER == 'openai' and not cls.EMBEDDING_API_KEY:
+            errors.append("EMBEDDING_PROVIDER=openai needs EMBEDDING_API_KEY or LLM_API_KEY")
         return errors
