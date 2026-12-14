@@ -239,3 +239,32 @@ Working name: Cyber Swarm (the final name is still to be chosen). Plan: [docs/CY
 - Code review: the referee now drops AI claims of SQL injection on a line whose query is a fixed string with no
   formatting (one AI reviewer had flagged `SELECT COUNT(*) FROM orders`). The sample web shop review is back to
   its 9 planted problems and nothing else.
+
+## Phase 10: a first run that just works (2026-12-14)
+
+Goal: nobody should hit what made MiroFish hard to start (a cloud sign-up that was closed, `uv` missing,
+Neo4j/Java by hand, two keys, errors that say only "status code 500").
+
+- `npm run setup:all` (scripts/setup.js): four numbered steps; installs uv with pip when it is missing and
+  lets uv fetch Python 3.12; stops with one plain fix when a step fails; safe to run again.
+- `npm run init`: asks for the provider and ONE key (hidden as you type), writes `.env`, keeps other
+  settings, saves `.env.bak`, then tests the key. `OPENAI_API_KEY` / `OPENAI_API_BASE_URL` now default
+  to the LLM ones.
+- `npm run doctor` and a setup panel on the start page: Node, packages, Python, `.env`, key, key works and
+  model exists (free: model list only), Neo4j, embeddings, ports. One fix per problem in EN/ES; keys never
+  printed. `GET /api/setup/check[?live=1]`.
+- The backend starts without a key or Neo4j (the page explains); Neo4j started later is picked up
+  without a restart; any API error returns JSON with its message; Flask debug off by default.
+- Error box on every cyber page turns raw errors into a plain cause and fix (no key, key refused, no
+  credit, wrong model, rate limit, Neo4j off, backend off, provider unreachable).
+- `npm run neo4j:install`: Neo4j 5.26 + Java 21 into `tools/` from the official sites, password set,
+  `.env` updated; `npm run dev` then starts it. Docker: `docker compose up --build` (app + Neo4j; Ollama
+  as an optional profile). Not tested here (no Docker on this PC).
+- Offline tests (`npm test`), CI on Windows and Linux, issue forms (setup problem asks for the doctor
+  output), SECURITY.md, CONTRIBUTING.md, README install rewritten in EN/ES.
+- Logo: symmetric shield; the icon's cells sit like a hive.
+
+Clean-clone test on Windows 11: setup 68 s (packages cached), init + key check OK, sample company loads
+with no key and no Neo4j, drill without a key says "No AI key: run npm run init", neo4j:install 18 s,
+`npm run dev` starts Neo4j, doctor all green. Four snags found and fixed on the way (bare 500 error,
+wrong "key set" message, Node warning, Git's tar on Windows).
