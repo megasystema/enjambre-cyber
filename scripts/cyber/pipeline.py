@@ -14,6 +14,7 @@ import mimetypes
 import os
 import sys
 import time
+import urllib.error
 import urllib.request
 import uuid
 from pathlib import Path
@@ -117,6 +118,32 @@ def cmd_run(a):
     print("end:", s.get("runner_status"), "rounds", s.get("current_round"), "actions", s.get("total_actions_count"))
 
 
+def cmd_batch(a):
+    body = {"runs": a.runs, "max_rounds": a.rounds, "brain": a.brain}
+    if a.seed is not None:
+        body["seed"] = a.seed
+    if a.approve_cost:
+        body["approve_cost"] = True
+    try:
+        call("POST", f"/api/simulation/{a.simulation}/cyber/start", body)
+    except urllib.error.HTTPError as e:
+        err = json.loads(e.read() or b"{}")
+        if err.get("needs_approval"):
+            sys.exit(f"Not started. Estimate: {err['estimate']}\nRun again with --approve-cost to accept it.")
+        sys.exit(f"Not started: {err.get('error') or e}")
+    s = wait(lambda: call("GET", f"/api/simulation/{a.simulation}/cyber/status")["data"] | {
+                 "status": None, "message": None},
+             lambda s: s.get("runner_status") in ("completed", "failed", "interrupted"), every=2)
+    if s.get("runner_status") != "completed":
+        sys.exit(f"batch {s.get('runner_status')}: {s.get('error')}")
+    res = call("GET", f"/api/simulation/{a.simulation}/cyber/results")["data"]
+    print(res["text"])
+    if s.get("llm_calls"):
+        print(f"LLM calls: {s['llm_calls']}")
+    if a.out:
+        Path(a.out).write_text(json.dumps(res, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
 def cmd_report(a):
     d = call("POST", "/api/report/generate", {"simulation_id": a.simulation})["data"]
     rid, tid = d.get("report_id"), d.get("task_id")
@@ -142,11 +169,19 @@ def main():
     r = sub.add_parser("run")
     r.add_argument("--simulation", required=True)
     r.add_argument("--rounds", type=int, required=True)
+    b = sub.add_parser("batch", help="cyber mode: run the round engine N times")
+    b.add_argument("--simulation", required=True)
+    b.add_argument("--runs", type=int, default=20)
+    b.add_argument("--rounds", type=int, default=12)
+    b.add_argument("--seed", type=int)
+    b.add_argument("--brain", choices=["rules", "llm"], default="rules")
+    b.add_argument("--approve-cost", action="store_true")
+    b.add_argument("--out")
     rp = sub.add_parser("report")
     rp.add_argument("--simulation", required=True)
     rp.add_argument("--out", required=True)
     a = ap.parse_args()
-    {"graph": cmd_graph, "prepare": cmd_prepare, "run": cmd_run, "report": cmd_report}[a.cmd](a)
+    {"graph": cmd_graph, "prepare": cmd_prepare, "run": cmd_run, "batch": cmd_batch, "report": cmd_report}[a.cmd](a)
 
 
 if __name__ == "__main__":

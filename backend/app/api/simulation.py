@@ -1553,7 +1553,7 @@ def start_simulation():
         if state.mode == "cyber":
             return jsonify({
                 "success": False,
-                "error": "Cyber simulations do not use the social-media runner; the cyber round engine comes in Phase 3"
+                "error": "Cyber simulations run with POST /api/simulation/<id>/cyber/start"
             }), 400
 
         force_restarted = False

@@ -560,7 +560,7 @@ class SimulationManager:
                 "scenario": simulation_requirement,
                 "seed": seed,
                 "max_rounds": 12,
-                "runs": 1,
+                "runs": 20,
                 "teams": {team: [a["id"] for a in roster[team]] for team in ("red", "blue", "staff")},
                 "summary": roster_summary(roster),
                 "safety_rules": SAFETY_RULES,

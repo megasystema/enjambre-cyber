@@ -67,3 +67,35 @@ Working name: Cyber Swarm (the final name is still to be chosen). Plan: [docs/CY
   cyber simulation is refused until the Phase 3 engine exists.
 - `scripts/cyber/pipeline.py prepare` prints the roster (`--seed`, `--no-llm`); `scripts/cyber/show_agents.py`
   builds it offline from `examples/ferreteria-norte/sample-graph.json`.
+
+## Phase 3: round engine and mode A, attack/defense (2026-12-14)
+
+- **Round engine** (`backend/app/cyber/engine.py`). Each round is 4 simulated hours (default start Monday 08:00):
+  - every active attacker picks one legal move (an ATT&CK technique against something in the model);
+  - the **referee** rolls a seeded d20 + skill + modifiers: +4 for each matching weakness (two at most),
+    -4 for each matching control (-2 if that control has its own weakness), +6 with valid credentials;
+  - detection sources roll to raise alerts. An alert counts as *seen* only if a staffed defender who watches
+    that source is at work; otherwise it is recorded as *missed*. Ransom notes are seen by everyone, and staff
+    may report phishing to the incident lead;
+  - defenders act on the alerts they have seen, after their response delay: investigate, isolate, lock accounts,
+    block access, reset passwords, patch, restore from backup, call the bank, warn staff, escalate. Disruptive
+    steps wait for the approver's working hours. A person holding two roles still acts once per round.
+  - Attackers move from outside to footholds, discovery, password theft, lateral movement, data collection and
+    exfiltration, backup destruction, encryption or invoice fraud, depending on their type. Signing in to remote
+    access lands on its host; a hacked web app reaches data on the same server; zones joined by a
+    "not separated" weakness count as one network.
+  - **No-repeat rule:** a failed move is not offered again until the attacker has learned something new.
+    Attackers give up after too many failures in a row (their patience).
+- **Brains:** the default rule brain picks by value × chance with the run's seeded random numbers, so the same
+  seed gives the same run. The optional LLM brain picks from the same list of legal moves (it cannot invent
+  moves) and records a one-line reason; it falls back to the rules if the answer is unusable.
+- **Batch runs** (`backend/app/cyber/batch.py`): N runs with consecutive seeds give rates per attacker and per
+  crown jewel, how attackers got in, the most common paths, alerts raised/seen/missed by source, fraudulent
+  payments and recalls, and the weaknesses used in successful attacks. A digest proves a batch is repeatable.
+- **API:** `POST /api/simulation/<id>/cyber/start` (runs, seed, max_rounds, brain, start day and hour), plus
+  `/cyber/status`, `/cyber/results` and `/cyber/runs/<seed>`. LLM-driven batches return a cost estimate and
+  start only with `approve_cost: true`. Results are saved in the simulation folder.
+- `scripts/cyber/pipeline.py batch` runs a batch from the command line and prints the summary.
+- Result on the sample company (20 runs, rule brain): at least one attacker succeeded in 19 of 20 runs; the former
+  employee succeeded in 16 of 20 and was never seen; 270 of 303 alerts were missed because nobody reads the router
+  or web shop logs. The same batch run twice, from the API or offline, gives the same digest.
