@@ -4,13 +4,12 @@ out = sys.argv[1]
 ORANGE, INK = '#FF4500', '#0A0A0A'
 # shield outline sampled as polygon (viewBox 0 0 128 128)
 def shield_pts():
-    pts=[(64,12),(108,20),(108,60)]
-    # bottom curves: quadratic-ish to tip (64,122)
-    for i in range(1,21):
-        t=i/20; x=108+(64-108)*t; y=60+(118-60)*(t**1.6); pts.append((x,y))
-    for i in range(1,21):
-        t=i/20; x=64+(20-64)*t; y=118-(118-60)*(t**(1/1.6)); pts.append((x,y))
-    pts.append((20,20)); return pts
+    # symmetric shield: flat-ish top with a small peak, straight sides, full curve down to the tip
+    right=[(64,12),(108,20),(108,66)]
+    for i in range(1,25):
+        t=i/24; right.append((108-44*(t**2.2), 66+52*t))   # ends at the tip (64,118)
+    left=[(128-x,y) for x,y in reversed(right[1:-1])]       # mirror image, tip and top not repeated
+    return right+left
 SH=shield_pts()
 INNER=[(64+(x-64)*0.80, 66+(y-66)*0.80) for x,y in SH]
 def inside(p,poly=SH):
@@ -60,9 +59,9 @@ open(out+'/enjambre-logo-dark.svg','w',encoding='utf-8').write(svg(520,128,'0 0 
 # favicon: shield, three big cells, one orange
 def fav(ink,orange,hole='#FFFFFF'):
     sh='M'+' L'.join(f'{x:.2f},{y:.2f}' for x,y in SH)+'Z'
-    cs=[(46,47,orange),(82,47,hole),(64,79,hole)]
+    cs=[(64,42,orange),(47,71,hole),(81,71,hole)]   # a small hive: one on top, two below
     body=f'<path d="{sh}" fill="{ink}" stroke="{ink}" stroke-width="8" stroke-linejoin="round"/>'
-    body+=''.join(f'<path d="{hexpath(x,y,16.5)}" fill="{c}"/>' for x,y,c in cs)
+    body+=''.join(f'<path d="{hexpath(x,y,15.5)}" fill="{c}"/>' for x,y,c in cs)
     return body
 open(out+'/enjambre-favicon.svg','w',encoding='utf-8').write(svg(128,128,'0 0 128 128',fav(INK,ORANGE)))
 open(out+'/enjambre-favicon-dark.svg','w',encoding='utf-8').write(svg(128,128,'0 0 128 128',fav('#FFFFFF',ORANGE,'#0A0A0A')))

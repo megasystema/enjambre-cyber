@@ -1,6 +1,7 @@
 <template>
   <div class="cy-setup" :class="state">
-    <template v-if="state === 'down'">
+    <span v-if="state === 'loading'" class="muted">{{ L('Checking the setup…', 'Revisando la instalación…') }}</span>
+    <template v-else-if="state === 'down'">
       <b>{{ L('The backend is not running.', 'El backend no está en marcha.') }}</b>
       {{ L('In the project folder run', 'En la carpeta del proyecto ejecuta') }} <code>npm run dev</code>
       {{ L('and reload this page. If it is running, look at its window for an error, or run', 'y recarga esta página. Si ya está en marcha, mira su ventana por si hay un error, o ejecuta') }} <code>npm run doctor</code>.
@@ -47,7 +48,7 @@ async function load(withLive) {
     live.value = withLive
     state.value = r.data.data.status
   } catch (e) {
-    state.value = e.response ? 'fail' : 'down'
+    state.value = 'down'
   } finally { busy.value = false }
 }
 load(false)
@@ -58,7 +59,7 @@ load(false)
 .cy-setup.ok { border-color: #2e7d32; }
 .cy-setup.warn { border-color: #e65100; background: #fff8f0; }
 .cy-setup.fail, .cy-setup.down { border-color: #c62828; background: #fff5f5; }
-.cy-setup.loading { display: none; }
+.cy-setup.loading { border-color: #ccc; }
 .row { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
 .item { margin-top: 8px; }
 .fix { margin: 2px 0 0 22px; color: #333; }

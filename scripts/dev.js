@@ -167,7 +167,8 @@ async function startNeo4j(env) {
   }
   const childEnv = { ...process.env }
   if (env.NEO4J_JAVA_HOME) childEnv.JAVA_HOME = path.resolve(ROOT, env.NEO4J_JAVA_HOME)
-  run('neo4j', IS_WIN ? `"${bin}"` : bin, ['console'], { cwd: neo4jHome, env: childEnv, shell: IS_WIN })
+  if (IS_WIN) run('neo4j', `"${bin}" console`, [], { cwd: neo4jHome, env: childEnv, shell: true })
+  else run('neo4j', bin, ['console'], { cwd: neo4jHome, env: childEnv })
   for (let i = 0; i < 90; i++) {
     if (await portOpen(boltPort)) { log('neo4j', 'ready'); return }
     await new Promise((r) => setTimeout(r, 1000))

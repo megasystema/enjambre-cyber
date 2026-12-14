@@ -104,6 +104,17 @@ def create_app(config_class=Config):
     def health():
         return {'status': 'ok', 'service': 'MiroFish-Offline Backend'}
 
+    # Any unexpected error in an API call comes back as JSON with its message (never a bare
+    # "status code 500"), so the web page can say what went wrong and how to fix it.
+    from werkzeug.exceptions import HTTPException
+
+    @app.errorhandler(Exception)
+    def api_error(e):
+        if isinstance(e, HTTPException):
+            return e
+        get_logger('mirofish.request').exception("Unhandled error on %s", request.path)
+        return {'success': False, 'error': f"{type(e).__name__}: {e}"}, 500
+
     # Setup check for the start page (?live=1 also asks the AI provider whether the key and model work;
     # listing models costs nothing). Keys are never sent back, only whether they are set.
     @app.route('/api/setup/check')

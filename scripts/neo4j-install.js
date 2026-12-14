@@ -89,8 +89,11 @@ async function main() {
   // 3. Password (only possible before Neo4j's first start)
   if (fresh) {
     const admin = path.join(neoHome, 'bin', IS_WIN ? 'neo4j-admin.bat' : 'neo4j-admin')
-    const r = spawnSync(IS_WIN ? `"${admin}"` : admin, ['dbms', 'set-initial-password', PASSWORD],
-      { stdio: 'inherit', shell: IS_WIN, env: { ...process.env, JAVA_HOME: path.join(ROOT, javaHome) } })
+    const opts = { stdio: 'inherit', env: { ...process.env, JAVA_HOME: path.join(ROOT, javaHome) } }
+    // neo4j-admin is a .bat on Windows: run it through the shell as one command line.
+    const r = IS_WIN
+      ? spawnSync(`"${admin}" dbms set-initial-password "${PASSWORD.replace(/"/g, '')}"`, { ...opts, shell: true })
+      : spawnSync(admin, ['dbms', 'set-initial-password', PASSWORD], opts)
     if (r.status !== 0) say(c.yellow('Could not set the password; Neo4j will ask you to change "neo4j" on first login.'),
       c.yellow('No se pudo poner la contraseña; Neo4j pedirá cambiar "neo4j" al primer inicio.'))
   }

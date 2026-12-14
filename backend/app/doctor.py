@@ -108,7 +108,7 @@ def check_neo4j():
     uri = Config.NEO4J_URI
     try:
         driver = GraphDatabase.driver(uri, auth=(Config.NEO4J_USER, Config.NEO4J_PASSWORD),
-                                      connection_timeout=5)
+                                      connection_timeout=2, max_connection_lifetime=10)
         driver.verify_connectivity()
         driver.close()
         return _check("neo4j", "ok", "Neo4j (graph database)", f"connected to {uri}")
@@ -192,10 +192,11 @@ def check_python():
 
 def run_checks(live=False):
     checks = [check_python(), check_env_file(), check_key()]
-    if live and checks[-1]["level"] == "ok":
+    key_ok = checks[-1]["level"] == "ok"
+    if live and key_ok:
         checks.append(check_model_live())
     checks.append(check_neo4j())
-    checks.append(check_embeddings(live=live))
+    checks.append(check_embeddings(live=live and key_ok))
     worst = "fail" if any(c["level"] == "fail" for c in checks) else \
         "warn" if any(c["level"] == "warn" for c in checks) else "ok"
     return {"status": worst, "model": Config.LLM_MODEL_NAME, "base_url": Config.LLM_BASE_URL, "checks": checks}

@@ -25,7 +25,10 @@ function fail(en, es) {
 }
 function run(cmd, args, opts = {}) {
   console.log(c.dim(`> ${[cmd, ...args].join(' ')}`))
-  const r = spawnSync(cmd, args, { stdio: 'inherit', cwd: ROOT, shell: IS_WIN && /^(npm|npx)$/.test(cmd), ...opts })
+  // npm is a .cmd file on Windows and needs a shell: pass it one plain command line (fixed words only).
+  const r = cmd === 'npm'
+    ? spawnSync([cmd, ...args].join(' '), { stdio: 'inherit', cwd: ROOT, shell: true, ...opts })
+    : spawnSync(cmd, args, { stdio: 'inherit', cwd: ROOT, ...opts })
   return r.status === 0
 }
 
@@ -73,7 +76,7 @@ else {
 
 console.log(`\n${c.green(tr('Installed.', 'Instalado.'))}`)
 const env = fs.readFileSync(ENV_FILE, 'utf8')
-const keySet = /^\s*LLM_API_KEY\s*=\s*(?!ollama\s*$|your-key\s*$)\S+/m.test(env)
+const keySet = /^[ \t]*LLM_API_KEY[ \t]*=[ \t]*(?!ollama[ \t]*$|your-key[ \t]*$)\S+/m.test(env)
 if (!keySet) say(`Next: ${c.bold('npm run init')}  (enter your AI key), then ${c.bold('npm run dev')}`,
   `Siguiente: ${c.bold('npm run init')}  (pon tu clave de IA), luego ${c.bold('npm run dev')}`)
 else say(`Next: ${c.bold('npm run doctor')} to check everything, then ${c.bold('npm run dev')}`,
