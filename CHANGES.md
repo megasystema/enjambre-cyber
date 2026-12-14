@@ -127,3 +127,26 @@ Working name: Cyber Swarm (the final name is still to be chosen). Plan: [docs/CY
 - Sample company, 50 runs: an attacker succeeded in 46 of 50 runs; MFA on email alone cut attacker successes from
   85 to 79; the best five fixes together cut them to 59. One fix alone rarely stops the former employee, who
   switches to another open door.
+
+## Phase 5: incident response drill (2026-12-14)
+
+- **Drill** (`backend/app/cyber/drill.py`, `POST /api/simulation/<id>/cyber/drill`, `pipeline.py drill`): starts in
+  the middle of an incident and plays the organisation's own written response plan against it. Four scenarios:
+  ransomware on a Friday night, customer data stolen from the web shop, a fake invoice through a hijacked mailbox,
+  a former employee on a Sunday.
+- The plan is read from the documents' "response plan" section: by rules, and by the AI when allowed, with the
+  rules as a check. Each duty (first contact, coordination, technical response, restore, calling the bank,
+  informing customers) gets the person the plan names, or nobody.
+- The attacker keeps acting with the round engine. Each response step waits until its owner is reachable
+  (working hours, weekends, contract response time); a duty nobody owns is not done.
+- The report gives the time of each step (noticed, reported, help at work, attacker shut out, systems back,
+  customers informed, bank called), where the response stalled and for how long, the losses, the gaps found
+  (and whether the plan admits them), and the same runs repeated with four plan improvements: an after-hours
+  contact, an emergency IT contract, offline backups, a named person to inform customers.
+- The analyst in chat can answer questions about the drill.
+- Sample company, 20 runs per scenario: the drill finds the three gaps planted in the plan (no night or weekend
+  cover, no emergency contract, nobody to inform customers), plus two the plan does not mention: nobody is named
+  to call the bank (13 of 20 invoice-fraud runs needed it), and restoring from the NAS backups failed in 13 of 20
+  ransomware runs. All four improvements together cut the time until the attacker is shut out in every scenario
+  (ransomware 108 -> 68 h, invoice fraud 120 -> 32 h by the rules reading of the plan).
+  Sample report: `examples/ferreteria-norte/sample-drill.md`.

@@ -160,3 +160,44 @@ def cyber_chat(simulation_id):
     except ValueError as e:
         return jsonify({"success": False, "error": str(e)}), 400
     return jsonify({"success": True, "data": out})
+
+
+@simulation_bp.route('/<simulation_id>/cyber/drill', methods=['POST'])
+def cyber_drill(simulation_id):
+    """Incident response drill (mode D): runs in a few seconds, so it answers directly."""
+    manager, state, err = _cyber_sim(simulation_id)
+    if err:
+        return err
+    data = request.get_json() or {}
+    from ..cyber import drill
+    try:
+        runs = _int(data, "runs", 20, 1, 200)
+        seed = _int(data, "seed", 1, 0, 10 ** 9)
+        max_rounds = _int(data, "max_rounds", 42, 6, 84)
+    except ValueError as e:
+        return jsonify({"success": False, "error": str(e)}), 400
+    scenarios = data.get("scenarios") or None
+    if scenarios and (not isinstance(scenarios, list) or any(s not in drill.SCENARIOS for s in scenarios)):
+        return jsonify({"success": False, "error": f"scenarios must be a list from {sorted(drill.SCENARIOS)}"}), 400
+    from ..models.project import ProjectManager
+    text = ProjectManager.get_extracted_text(state.project_id) or ""
+    try:
+        d = drill.generate_drill(manager._get_simulation_dir(simulation_id), text, runs=runs, seed=seed,
+                                 max_rounds=max_rounds, scenarios=scenarios, use_llm=bool(data.get("use_llm", True)))
+    except FileNotFoundError:
+        return jsonify({"success": False, "error": "Prepare the simulation first"}), 400
+    return jsonify({"success": True, "data": {"findings": d["findings"], "plan": {k: d["plan"][k] for k in (
+        "source", "steps", "duties", "after_hours_cover", "emergency_contract", "stated_gaps")},
+        "summary": d["summary"], "markdown": d["markdown"]}})
+
+
+@simulation_bp.route('/<simulation_id>/cyber/drill', methods=['GET'])
+def cyber_drill_get(simulation_id):
+    manager, state, err = _cyber_sim(simulation_id)
+    if err:
+        return err
+    d = runner.load_json(os.path.join(manager._get_simulation_dir(simulation_id), "cyber_drill.json"))
+    if not d:
+        return jsonify({"success": False, "error": "No drill yet: POST to this address to run one"}), 404
+    return jsonify({"success": True, "data": {"findings": d["findings"], "summary": d.get("summary"),
+                                              "markdown": d["markdown"]}})

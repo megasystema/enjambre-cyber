@@ -62,10 +62,42 @@ def build_context(sim_dir: str, agent_id: str, seed: Optional[int] = None) -> Di
         raise ValueError("Prepare the simulation first")
     results = _load(os.path.join(sim_dir, "cyber_results.json"))
     report = _load(os.path.join(sim_dir, "cyber_report.json"))
+    drill = _load(os.path.join(sim_dir, "cyber_drill.json"))
     if agent_id == "analyst":
-        if not (results or report):
-            raise ValueError("Run a batch or generate the report first")
+        if not (results or report or drill):
+            raise ValueError("Run a batch, generate the report or run a drill first")
         facts = {}
+        if drill:
+            def outcome(b):
+                n, r, mh = b["runs"], b["reached"], b["median_hours"]
+                parts = [f'attacker shut out in {r["contained"]} of {n} runs'
+                         + (f' (median {mh["contained"]:g} h after the start)' if mh["contained"] is not None else "")]
+                if r["encrypted"]:
+                    parts.append(f'systems back in only {r["recovered"]} of {n} runs'
+                                 + (f' (median {mh["recovered"]:g} h)' if mh["recovered"] is not None else "")
+                                 + (f'; restore from backup failed in {b["restore_failed"]} runs, so systems stayed down'
+                                    if b["restore_failed"] else ""))
+                if b["data_stolen"]:
+                    parts.append(f'data stolen in {b["data_stolen"]} of {n} runs, customers informed in '
+                                 f'{r["customers_notified"]}')
+                if b["fraud"]:
+                    parts.append(f'{b["fraud"]} fraudulent payments, {b["fraud_recalled"]} recalled')
+                return "; ".join(parts) + "."
+            facts["incident_drill_outcomes"] = {b["title"]: outcome(b) for b in drill["baseline"].values()}
+            facts["incident_drill"] = {
+                "response_plan_duties": drill["plan"]["duties"], "gaps_found": drill["findings"],
+                "median_hours_from_incident_start": {b["title"]: b["median_hours"] for b in drill["baseline"].values()},
+                "runs_where_each_step_happened": {b["title"]: {"out_of": b["runs"], **b["reached"],
+                                                               "restore_from_backup_failed": b["restore_failed"],
+                                                               "still_encrypted_at_end": b["encrypted_at_end"]}
+                                                  for b in drill["baseline"].values()},
+                "note": "median hours are over the runs where that step happened; check runs_where_each_step_happened "
+                        "before saying how long something takes",
+                "with_each_improvement": {
+                    imp: {b["title"]: {"hours_until_attacker_shut_out": b["median_hours"]["contained"],
+                                       "systems_back_runs": b["reached"]["recovered"],
+                                       "restore_failed_runs": b["restore_failed"]} for b in by.values()}
+                    for imp, by in drill["improved"].items()}}
         if report:
             facts["verdicts"] = report.get("questions")
             facts["single_fixes_best_first"] = [{"fix": f["fix"], "attacker_successes_before_after": f["attacker_successes"]}

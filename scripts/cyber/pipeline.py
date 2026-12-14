@@ -6,6 +6,7 @@
   python scripts/cyber/pipeline.py batch   --simulation SIM_ID --runs 20       (cyber mode)
   python scripts/cyber/pipeline.py report  --simulation SIM_ID --out report.md [--runs 50] [--no-llm] [--force]
   python scripts/cyber/pipeline.py chat    --simulation SIM_ID [--agent red-1] "question"
+  python scripts/cyber/pipeline.py drill   --simulation SIM_ID --out drill.md [--runs 20] [--scenario ransomware_weekend] [--no-llm]
 
 `graph` uploads documents and builds the knowledge graph; it prints the project and graph ids.
 Only the standard library is used.
@@ -170,6 +171,22 @@ def cmd_chat(a):
     print(d["answer"])
 
 
+def cmd_drill(a):
+    body = {"runs": a.runs, "use_llm": not a.no_llm}
+    if a.scenario:
+        body["scenarios"] = a.scenario
+    try:
+        d = call("POST", f"/api/simulation/{a.simulation}/cyber/drill", body, timeout=600)["data"]
+    except urllib.error.HTTPError as e:
+        sys.exit(json.loads(e.read() or b"{}").get("error") or str(e))
+    for f in d["findings"]:
+        print(f"- {f['gap']}: {f['evidence']}")
+    if a.out:
+        with open(a.out, "w", encoding="utf-8") as fh:
+            fh.write(d["markdown"])
+        print(f"drill report saved to {a.out}")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -199,13 +216,19 @@ def main():
     rp.add_argument("--runs", type=int, help="cyber: runs per what-if batch (default 50)")
     rp.add_argument("--no-llm", action="store_true", help="cyber: skip the LLM summary")
     rp.add_argument("--force", action="store_true", help="make a new report even if one exists")
+    dr = sub.add_parser("drill", help="cyber: incident response drill against the documents' response plan")
+    dr.add_argument("--simulation", required=True)
+    dr.add_argument("--runs", type=int, default=20)
+    dr.add_argument("--scenario", action="append", help="repeatable; default: all scenarios")
+    dr.add_argument("--no-llm", action="store_true", help="read the plan with rules only and skip the AI summary")
+    dr.add_argument("--out", help="save the drill report (markdown) here")
     c = sub.add_parser("chat", help="cyber: ask the analyst or interview an agent")
     c.add_argument("--simulation", required=True)
     c.add_argument("--agent", default="analyst")
     c.add_argument("--seed", type=int)
     c.add_argument("message", nargs="+")
     a = ap.parse_args()
-    {"graph": cmd_graph, "prepare": cmd_prepare, "run": cmd_run, "batch": cmd_batch, "report": cmd_report, "chat": cmd_chat}[a.cmd](a)
+    {"graph": cmd_graph, "prepare": cmd_prepare, "run": cmd_run, "batch": cmd_batch, "report": cmd_report, "chat": cmd_chat, "drill": cmd_drill}[a.cmd](a)
 
 
 if __name__ == "__main__":
