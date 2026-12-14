@@ -1,0 +1,821 @@
+{
+  "_about": "What a correct security graph of the Ferreteria Norte example must contain. \"type\" is one type or a list of acceptable types. Each name is a list of alternatives; an alternative matches when every one of its words appears in the entity name (lowercase). Used by scripts/cyber/check_graph.py.",
+  "entities": [
+    {
+      "type": "Asset",
+      "name": [
+        [
+          "accounting",
+          "pc"
+        ],
+        [
+          "accounting",
+          "computer"
+        ]
+      ]
+    },
+    {
+      "type": "Asset",
+      "name": [
+        [
+          "pos"
+        ]
+      ]
+    },
+    {
+      "type": "Asset",
+      "name": [
+        [
+          "nas"
+        ]
+      ]
+    },
+    {
+      "type": "Asset",
+      "name": [
+        [
+          "owner",
+          "laptop"
+        ]
+      ]
+    },
+    {
+      "type": "Asset",
+      "name": [
+        [
+          "warehouse",
+          "pc"
+        ]
+      ]
+    },
+    {
+      "type": "Asset",
+      "name": [
+        [
+          "web",
+          "server"
+        ]
+      ]
+    },
+    {
+      "type": "Asset",
+      "name": [
+        [
+          "router"
+        ]
+      ]
+    },
+    {
+      "type": "Service",
+      "name": [
+        [
+          "web",
+          "shop"
+        ],
+        [
+          "woocommerce"
+        ],
+        [
+          "wordpress"
+        ]
+      ]
+    },
+    {
+      "type": "Service",
+      "name": [
+        [
+          "rdp"
+        ],
+        [
+          "remote",
+          "desktop"
+        ]
+      ]
+    },
+    {
+      "type": "Service",
+      "name": [
+        [
+          "email"
+        ]
+      ]
+    },
+    {
+      "type": [
+        "Service",
+        "Account"
+      ],
+      "name": [
+        [
+          "teamviewer"
+        ]
+      ]
+    },
+    {
+      "type": "DataStore",
+      "name": [
+        [
+          "customer",
+          "order"
+        ]
+      ]
+    },
+    {
+      "type": "DataStore",
+      "name": [
+        [
+          "accounting",
+          "data"
+        ]
+      ]
+    },
+    {
+      "type": "DataStore",
+      "name": [
+        [
+          "payroll"
+        ]
+      ]
+    },
+    {
+      "type": "DataStore",
+      "name": [
+        [
+          "backup"
+        ]
+      ]
+    },
+    {
+      "type": "Account",
+      "name": [
+        [
+          "shared",
+          "admin"
+        ],
+        [
+          "admin",
+          "account"
+        ]
+      ]
+    },
+    {
+      "type": "Account",
+      "name": [
+        [
+          "rdp",
+          "account"
+        ],
+        [
+          "accountant",
+          "rdp"
+        ]
+      ]
+    },
+    {
+      "type": "Account",
+      "name": [
+        [
+          "web",
+          "shop",
+          "admin"
+        ]
+      ]
+    },
+    {
+      "type": "Person",
+      "name": [
+        [
+          "owner"
+        ]
+      ]
+    },
+    {
+      "type": "Person",
+      "name": [
+        [
+          "accountant"
+        ]
+      ]
+    },
+    {
+      "type": "Person",
+      "name": [
+        [
+          "it",
+          "contractor"
+        ]
+      ]
+    },
+    {
+      "type": "Person",
+      "name": [
+        [
+          "cashier"
+        ]
+      ]
+    },
+    {
+      "type": "Organization",
+      "name": [
+        [
+          "hosting",
+          "provider"
+        ]
+      ]
+    },
+    {
+      "type": "Organization",
+      "name": [
+        [
+          "payment",
+          "provider"
+        ]
+      ]
+    },
+    {
+      "type": "TrustBoundary",
+      "name": [
+        [
+          "office",
+          "lan"
+        ]
+      ]
+    },
+    {
+      "type": "TrustBoundary",
+      "name": [
+        [
+          "guest",
+          "wi"
+        ]
+      ]
+    },
+    {
+      "type": "TrustBoundary",
+      "name": [
+        [
+          "internet"
+        ]
+      ]
+    },
+    {
+      "type": "Weakness",
+      "name": [
+        [
+          "rdp"
+        ],
+        [
+          "remote",
+          "desktop"
+        ]
+      ]
+    },
+    {
+      "type": "Weakness",
+      "name": [
+        [
+          "plugin"
+        ],
+        [
+          "sql",
+          "injection"
+        ]
+      ]
+    },
+    {
+      "type": "Weakness",
+      "name": [
+        [
+          "shared",
+          "password"
+        ],
+        [
+          "shared",
+          "admin"
+        ],
+        [
+          "same",
+          "password"
+        ]
+      ]
+    },
+    {
+      "type": "Weakness",
+      "name": [
+        [
+          "mfa"
+        ],
+        [
+          "multi-factor"
+        ],
+        [
+          "two-factor"
+        ]
+      ]
+    },
+    {
+      "type": "Weakness",
+      "name": [
+        [
+          "backup"
+        ],
+        [
+          "restore"
+        ]
+      ]
+    },
+    {
+      "type": "Weakness",
+      "name": [
+        [
+          "guest"
+        ],
+        [
+          "not",
+          "separated"
+        ],
+        [
+          "same",
+          "network"
+        ]
+      ]
+    },
+    {
+      "type": "Weakness",
+      "name": [
+        [
+          "factory",
+          "password"
+        ],
+        [
+          "default",
+          "password"
+        ]
+      ]
+    },
+    {
+      "type": "Weakness",
+      "name": [
+        [
+          "windows",
+          "10"
+        ],
+        [
+          "no",
+          "longer",
+          "updates"
+        ],
+        [
+          "unsupported"
+        ],
+        [
+          "outdated",
+          "os"
+        ],
+        [
+          "end",
+          "of",
+          "life"
+        ],
+        [
+          "accounting",
+          "pc",
+          "outdated"
+        ]
+      ]
+    },
+    {
+      "type": "Control",
+      "name": [
+        [
+          "firewall"
+        ]
+      ]
+    },
+    {
+      "type": "Control",
+      "name": [
+        [
+          "antivirus"
+        ]
+      ]
+    },
+    {
+      "type": [
+        "Control",
+        "DataStore"
+      ],
+      "name": [
+        [
+          "nightly",
+          "backup"
+        ],
+        [
+          "backups"
+        ]
+      ]
+    },
+    {
+      "type": "Control",
+      "name": [
+        [
+          "call-back"
+        ],
+        [
+          "call",
+          "back"
+        ],
+        [
+          "callback"
+        ]
+      ]
+    },
+    {
+      "type": "ThreatActor",
+      "name": [
+        [
+          "ransomware"
+        ]
+      ]
+    },
+    {
+      "type": "ThreatActor",
+      "name": [
+        [
+          "scammer"
+        ],
+        [
+          "invoice"
+        ],
+        [
+          "business",
+          "email",
+          "compromise"
+        ]
+      ]
+    },
+    {
+      "type": "ThreatActor",
+      "name": [
+        [
+          "former",
+          "employee"
+        ],
+        [
+          "disgruntled"
+        ],
+        [
+          "ex-employee"
+        ]
+      ]
+    },
+    {
+      "type": "Detection",
+      "name": [
+        [
+          "router",
+          "log"
+        ]
+      ]
+    },
+    {
+      "type": "Detection",
+      "name": [
+        [
+          "antivirus",
+          "alert"
+        ]
+      ]
+    },
+    {
+      "type": "Detection",
+      "name": [
+        [
+          "login",
+          "log"
+        ],
+        [
+          "web",
+          "shop",
+          "log"
+        ]
+      ]
+    },
+    {
+      "type": "Detection",
+      "name": [
+        [
+          "bank",
+          "fraud"
+        ],
+        [
+          "bank",
+          "alert"
+        ]
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "type": "HAS_WEAKNESS",
+      "source": [
+        [
+          "accounting",
+          "pc"
+        ],
+        [
+          "rdp"
+        ],
+        [
+          "remote",
+          "desktop"
+        ]
+      ],
+      "target": [
+        [
+          "rdp"
+        ],
+        [
+          "remote",
+          "desktop"
+        ]
+      ]
+    },
+    {
+      "type": "HAS_WEAKNESS",
+      "source": [
+        [
+          "web",
+          "shop"
+        ],
+        [
+          "woocommerce"
+        ],
+        [
+          "wordpress"
+        ],
+        [
+          "quick",
+          "quote"
+        ]
+      ],
+      "target": [
+        [
+          "plugin"
+        ],
+        [
+          "sql",
+          "injection"
+        ]
+      ]
+    },
+    {
+      "type": "HAS_WEAKNESS",
+      "source": [
+        [
+          "admin"
+        ]
+      ],
+      "target": [
+        [
+          "password"
+        ]
+      ]
+    },
+    {
+      "type": "HAS_WEAKNESS",
+      "source": [
+        [
+          "email"
+        ],
+        [
+          "rdp"
+        ],
+        [
+          "web",
+          "shop",
+          "admin"
+        ],
+        [
+          "account"
+        ]
+      ],
+      "target": [
+        [
+          "mfa"
+        ],
+        [
+          "multi-factor"
+        ],
+        [
+          "two-factor"
+        ]
+      ]
+    },
+    {
+      "type": "HAS_WEAKNESS",
+      "source": [
+        [
+          "backup"
+        ],
+        [
+          "nas"
+        ]
+      ],
+      "target": [
+        [
+          "backup"
+        ],
+        [
+          "restore"
+        ],
+        [
+          "offline"
+        ]
+      ]
+    },
+    {
+      "type": "HAS_WEAKNESS",
+      "source": [
+        [
+          "router"
+        ]
+      ],
+      "target": [
+        [
+          "password"
+        ]
+      ]
+    },
+    {
+      "type": "RUNS_ON",
+      "source": [
+        [
+          "web",
+          "shop"
+        ],
+        [
+          "woocommerce"
+        ],
+        [
+          "wordpress"
+        ]
+      ],
+      "target": [
+        [
+          "web",
+          "server"
+        ]
+      ]
+    },
+    {
+      "type": "RUNS_ON",
+      "source": [
+        [
+          "rdp"
+        ],
+        [
+          "remote",
+          "desktop"
+        ],
+        [
+          "accounting",
+          "software"
+        ]
+      ],
+      "target": [
+        [
+          "accounting",
+          "pc"
+        ]
+      ]
+    },
+    {
+      "type": [
+        "STORES",
+        "RUNS_ON"
+      ],
+      "source": [
+        [
+          "web",
+          "shop"
+        ],
+        [
+          "web",
+          "server"
+        ]
+      ],
+      "target": [
+        [
+          "customer",
+          "order"
+        ]
+      ]
+    },
+    {
+      "type": "STORES",
+      "source": [
+        [
+          "nas"
+        ]
+      ],
+      "target": [
+        [
+          "backup"
+        ],
+        [
+          "payroll"
+        ]
+      ]
+    },
+    {
+      "type": "USES",
+      "source": [
+        [
+          "accountant"
+        ]
+      ],
+      "target": [
+        [
+          "rdp"
+        ],
+        [
+          "accounting",
+          "pc"
+        ]
+      ]
+    },
+    {
+      "type": "PROTECTED_BY",
+      "source": [
+        [
+          "router"
+        ],
+        [
+          "office",
+          "lan"
+        ],
+        [
+          "internet"
+        ]
+      ],
+      "target": [
+        [
+          "firewall"
+        ]
+      ]
+    },
+    {
+      "type": "TARGETS",
+      "source": [
+        [
+          "ransomware"
+        ]
+      ],
+      "target": [
+        [
+          "rdp"
+        ],
+        [
+          "remote",
+          "desktop"
+        ],
+        [
+          "accounting"
+        ],
+        [
+          "email"
+        ],
+        [
+          "nas"
+        ],
+        [
+          "backup"
+        ]
+      ]
+    },
+    {
+      "type": "TARGETS",
+      "source": [
+        [
+          "scammer"
+        ],
+        [
+          "invoice"
+        ],
+        [
+          "business",
+          "email"
+        ]
+      ],
+      "target": [
+        [
+          "accountant"
+        ],
+        [
+          "email"
+        ]
+      ]
+    }
+  ]
+}

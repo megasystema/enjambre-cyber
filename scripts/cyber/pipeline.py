@@ -1,0 +1,133 @@
+"""Drive the backend API from the command line (the backend must be running: npm run dev).
+
+  python scripts/cyber/pipeline.py graph   --mode cyber --name NAME --question Q FILE [FILE ...]
+  python scripts/cyber/pipeline.py prepare --project PROJECT_ID
+  python scripts/cyber/pipeline.py run     --simulation SIM_ID --rounds N
+  python scripts/cyber/pipeline.py report  --simulation SIM_ID --out report.md
+
+`graph` uploads documents and builds the knowledge graph; it prints the project and graph ids.
+Only the standard library is used.
+"""
+import argparse
+import json
+import mimetypes
+import os
+import sys
+import time
+import urllib.request
+import uuid
+from pathlib import Path
+
+BASE = os.environ.get("BACKEND_URL", "http://127.0.0.1:5001")
+
+
+def call(method, path, data=None, timeout=600):
+    req = urllib.request.Request(
+        BASE + path,
+        data=json.dumps(data).encode() if data is not None else None,
+        method=method,
+        headers={"Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.load(r)
+
+
+def upload(files, fields):
+    boundary = uuid.uuid4().hex
+    body = []
+    for k, v in fields.items():
+        body.append(f'--{boundary}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode())
+    for f in files:
+        p = Path(f)
+        ctype = mimetypes.guess_type(p.name)[0] or "text/plain"
+        body.append(
+            f'--{boundary}\r\nContent-Disposition: form-data; name="files"; filename="{p.name}"\r\n'
+            f"Content-Type: {ctype}\r\n\r\n".encode() + p.read_bytes() + b"\r\n"
+        )
+    body.append(f"--{boundary}--\r\n".encode())
+    req = urllib.request.Request(
+        BASE + "/api/graph/ontology/generate", data=b"".join(body), method="POST",
+        headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
+    )
+    with urllib.request.urlopen(req, timeout=600) as r:
+        return json.load(r)
+
+
+def wait(fetch, done, every=5, label=""):
+    last = None
+    while True:
+        state = fetch()
+        msg = f"{state.get('status')} {state.get('progress', '')} {str(state.get('message', ''))[:90]}"
+        if msg != last and label:
+            print(f"  [{label}] {msg}", flush=True)
+            last = msg
+        if done(state):
+            return state
+        time.sleep(every)
+
+
+def cmd_graph(a):
+    r = upload(a.files, {"project_name": a.name, "simulation_requirement": a.question, "mode": a.mode})
+    if not r.get("success"):
+        sys.exit(f"upload failed: {r.get('error')}")
+    pid = r["data"]["project_id"]
+    print("project", pid, "mode", r["data"].get("mode"))
+    tid = call("POST", "/api/graph/build", {"project_id": pid})["data"]["task_id"]
+    t = wait(lambda: call("GET", f"/api/graph/task/{tid}")["data"],
+             lambda s: s["status"] in ("completed", "failed"), label="graph")
+    if t["status"] != "completed":
+        sys.exit(f"graph build failed: {t.get('error')}")
+    res = t["result"]
+    print(f"graph {res['graph_id']}: {res['node_count']} entities, {res['edge_count']} links")
+
+
+def cmd_prepare(a):
+    sid = call("POST", "/api/simulation/create", {"project_id": a.project})["data"]["simulation_id"]
+    tid = call("POST", "/api/simulation/prepare", {"simulation_id": sid})["data"].get("task_id")
+    wait(lambda: call("POST", "/api/simulation/prepare/status", {"task_id": tid, "simulation_id": sid})["data"],
+         lambda s: s.get("status") in ("completed", "failed") or s.get("already_prepared"), label="prepare")
+    c = call("GET", f"/api/simulation/{sid}/config")["data"]
+    print("simulation", sid, "agents", len(c.get("agent_configs", [])))
+
+
+def cmd_run(a):
+    r = call("POST", "/api/simulation/start", {"simulation_id": a.simulation, "max_rounds": a.rounds})
+    print("started, max_rounds_applied:", r["data"].get("max_rounds_applied"))
+    s = wait(lambda: call("GET", f"/api/simulation/{a.simulation}/run-status")["data"] | {
+                 "status": None, "message": None},
+             lambda s: s.get("runner_status") in ("completed", "stopped", "failed"), every=5)
+    print("end:", s.get("runner_status"), "rounds", s.get("current_round"), "actions", s.get("total_actions_count"))
+
+
+def cmd_report(a):
+    d = call("POST", "/api/report/generate", {"simulation_id": a.simulation})["data"]
+    rid, tid = d.get("report_id"), d.get("task_id")
+    wait(lambda: call("POST", "/api/report/generate/status", {"task_id": tid, "simulation_id": a.simulation})["data"],
+         lambda s: s.get("status") in ("completed", "failed"), every=6, label="report")
+    rep = call("GET", f"/api/report/{rid}")["data"]
+    Path(a.out).write_text(rep.get("markdown_content") or json.dumps(rep), encoding="utf-8")
+    print("report", rid, "saved to", a.out)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    g = sub.add_parser("graph")
+    g.add_argument("--mode", default="social", choices=["social", "cyber"])
+    g.add_argument("--name", required=True)
+    g.add_argument("--question", required=True)
+    g.add_argument("files", nargs="+")
+    p = sub.add_parser("prepare")
+    p.add_argument("--project", required=True)
+    r = sub.add_parser("run")
+    r.add_argument("--simulation", required=True)
+    r.add_argument("--rounds", type=int, required=True)
+    rp = sub.add_parser("report")
+    rp.add_argument("--simulation", required=True)
+    rp.add_argument("--out", required=True)
+    a = ap.parse_args()
+    {"graph": cmd_graph, "prepare": cmd_prepare, "run": cmd_run, "report": cmd_report}[a.cmd](a)
+
+
+if __name__ == "__main__":
+    main()

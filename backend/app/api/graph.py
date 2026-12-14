@@ -11,6 +11,10 @@ from flask import request, jsonify, current_app
 from . import graph_bp
 from ..config import Config
 from ..services.ontology_generator import OntologyGenerator
+from ..cyber import PROJECT_MODES, DEFAULT_MODE
+from ..cyber.ontology import (
+    security_ontology, SECURITY_ANALYSIS_SUMMARY, CYBER_CHUNK_SIZE, CYBER_CHUNK_OVERLAP,
+)
 from ..services.graph_builder import GraphBuilderService
 from ..services.text_processor import TextProcessor
 from ..utils.file_parser import FileParser
@@ -138,6 +142,7 @@ def generate_ontology():
         simulation_requirement: Simulation requirement description (required)
         project_name: Project name (optional)
         additional_context: Additional notes (optional)
+        mode: "social" (default, LLM-designed ontology) or "cyber" (fixed security ontology)
 
     Response:
         {
@@ -161,6 +166,12 @@ def generate_ontology():
         simulation_requirement = request.form.get('simulation_requirement', '')
         project_name = request.form.get('project_name', 'Unnamed Project')
         additional_context = request.form.get('additional_context', '')
+        mode = (request.form.get('mode') or DEFAULT_MODE).strip().lower()
+        if mode not in PROJECT_MODES:
+            return jsonify({
+                "success": False,
+                "error": f"mode must be one of: {', '.join(PROJECT_MODES)}"
+            }), 400
 
         logger.debug(f"Project name: {project_name}")
         logger.debug(f"Simulation requirement: {simulation_requirement[:100]}...")
@@ -182,7 +193,11 @@ def generate_ontology():
         # Create project
         project = ProjectManager.create_project(name=project_name)
         project.simulation_requirement = simulation_requirement
-        logger.info(f"Project created: {project.project_id}")
+        project.mode = mode
+        if mode == "cyber":
+            project.chunk_size = CYBER_CHUNK_SIZE
+            project.chunk_overlap = CYBER_CHUNK_OVERLAP
+        logger.info(f"Project created: {project.project_id} (mode: {mode})")
         
         # Save files and extract text
         document_texts = []
@@ -219,14 +234,19 @@ def generate_ontology():
         ProjectManager.save_extracted_text(project.project_id, all_text)
         logger.info(f"Text extraction completed, total {len(all_text)} characters")
 
-        # Generate ontology
-        logger.info("Calling LLM to generate ontology definition...")
-        generator = OntologyGenerator()
-        ontology = generator.generate(
-            document_texts=document_texts,
-            simulation_requirement=simulation_requirement,
-            additional_context=additional_context if additional_context else None
-        )
+        # Generate ontology: cyber mode always uses the fixed security ontology
+        if mode == "cyber":
+            logger.info("Cyber mode: using the fixed security ontology")
+            ontology = security_ontology()
+            ontology["analysis_summary"] = SECURITY_ANALYSIS_SUMMARY
+        else:
+            logger.info("Calling LLM to generate ontology definition...")
+            generator = OntologyGenerator()
+            ontology = generator.generate(
+                document_texts=document_texts,
+                simulation_requirement=simulation_requirement,
+                additional_context=additional_context if additional_context else None
+            )
 
         # Save ontology to project
         entity_count = len(ontology.get("entity_types", []))
@@ -237,6 +257,10 @@ def generate_ontology():
             "entity_types": ontology.get("entity_types", []),
             "edge_types": ontology.get("edge_types", [])
         }
+        # Mode-specific extras (cyber: strict, extraction_hints, focus_passes) travel with the ontology
+        for key, value in ontology.items():
+            if key not in ("entity_types", "edge_types", "analysis_summary") and value:
+                project.ontology[key] = value
         project.analysis_summary = ontology.get("analysis_summary", "")
         project.status = ProjectStatus.ONTOLOGY_GENERATED
         ProjectManager.save_project(project)
@@ -247,6 +271,7 @@ def generate_ontology():
             "data": {
                 "project_id": project.project_id,
                 "project_name": project.name,
+                "mode": project.mode,
                 "ontology": project.ontology,
                 "analysis_summary": project.analysis_summary,
                 "files": project.files,

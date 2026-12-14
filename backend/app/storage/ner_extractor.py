@@ -26,7 +26,7 @@ RULES:
 3. Each entity must have: name, type (from ontology), and optional attributes.
 4. Each relation must have: source entity name, target entity name, type (from ontology), and a fact sentence describing the relationship.
 5. If no entities or relations are found, return empty lists.
-6. Be precise — only extract what is explicitly stated or strongly implied in the text.
+6. Be precise — only extract what is explicitly stated or strongly implied in the text.{strict_rules}
 
 Return ONLY valid JSON in this exact format:
 {{
@@ -34,13 +34,37 @@ Return ONLY valid JSON in this exact format:
     {{"name": "...", "type": "...", "attributes": {{"key": "value"}}}}
   ],
   "relations": [
-    {{"source": "...", "target": "...", "type": "...", "fact": "..."}}
+    {{{relation_format}}}
   ]
 }}"""
+
+_RELATION_FORMAT = '"source": "...", "target": "...", "type": "...", "fact": "..."'
+# Strict ontologies: each relation also states its endpoint types, and only the listed
+# source -> target type pairs of each relation type are accepted.
+_STRICT_RELATION_FORMAT = ('"source": "...", "source_type": "...", "target": "...", '
+                           '"target_type": "...", "type": "...", "fact": "..."')
+_STRICT_RULES = """
+7. Every relation's source and target must also appear in "entities" with the same name and type.
+8. Each relation type only connects the entity type pairs listed for it (source -> target).
+   Use the direction shown; if no listed pair fits, leave the relation out."""
+
+_FOCUS_PROMPT = """
+
+FOCUS FOR THIS PASS: {focus}
+Still return the entities at both ends of every relation you give."""
 
 _USER_PROMPT = """Extract entities and relations from the following text:
 
 {text}"""
+
+_KNOWN_ENTITIES_PROMPT = """
+
+Entities already in the graph from earlier parts of the document. When the text refers to one of
+them, use exactly this name and type (you may still include it in "entities"):
+{known}"""
+
+# Most known entities listed in the prompt
+_MAX_KNOWN_IN_PROMPT = 300
 
 
 class NERExtractor:
@@ -50,13 +74,20 @@ class NERExtractor:
         self.llm = llm_client or LLMClient()
         self.max_retries = max_retries
 
-    def extract(self, text: str, ontology: Dict[str, Any]) -> Dict[str, Any]:
+    def extract(
+        self,
+        text: str,
+        ontology: Dict[str, Any],
+        known_entities: Optional[Dict[str, Dict[str, str]]] = None,
+    ) -> Dict[str, Any]:
         """
         Extract entities and relations from text, guided by ontology.
 
         Args:
             text: Input text chunk
             ontology: Dict with 'entity_types' and 'relation_types' from graph
+            known_entities: name_lower -> {name, type} already in the graph. Listed in the
+                prompt, and used by strict ontologies to type relation endpoints.
 
         Returns:
             Dict with 'entities' and 'relations' lists:
@@ -68,9 +99,54 @@ class NERExtractor:
         if not text or not text.strip():
             return {"entities": [], "relations": []}
 
+        # One general pass, then any focused passes the ontology asks for (cyber mode uses
+        # them so weaknesses and threats are not skipped). Results are merged.
+        passes = [None] + list(ontology.get("focus_passes") or [])
+        entities: List[Dict[str, Any]] = []
+        relations: List[Dict[str, Any]] = []
+        index: Dict[str, int] = {}
+        for focus in passes:
+            part = self._extract_once(text, ontology, known_entities, focus)
+            for e in part["entities"]:
+                key = e["name"].lower()
+                if key not in index:
+                    index[key] = len(entities)
+                    entities.append(e)
+                else:
+                    old = entities[index[key]]
+                    if old["type"] == "Entity" and e["type"] != "Entity":
+                        old["type"] = e["type"]
+                    if not old.get("attributes") and e.get("attributes"):
+                        old["attributes"] = e["attributes"]
+            relations.extend(part["relations"])
+
+        cleaned = {"entities": entities, "relations": relations}
+        if ontology.get("strict"):
+            cleaned = self._apply_strict(cleaned, ontology, known_entities or {})
+        return cleaned
+
+    def _extract_once(
+        self,
+        text: str,
+        ontology: Dict[str, Any],
+        known_entities: Optional[Dict[str, Dict[str, str]]],
+        focus: Optional[str],
+    ) -> Dict[str, Any]:
+        """One LLM extraction call (with retries), validated but not yet strict-filtered."""
+        strict = bool(ontology.get("strict"))
         ontology_desc = self._format_ontology(ontology)
-        system_msg = _SYSTEM_PROMPT.format(ontology_description=ontology_desc)
+        system_msg = _SYSTEM_PROMPT.format(
+            ontology_description=ontology_desc,
+            strict_rules=_STRICT_RULES if strict else "",
+            relation_format=_STRICT_RELATION_FORMAT if strict else _RELATION_FORMAT,
+        )
         user_msg = _USER_PROMPT.format(text=text.strip())
+        if known_entities:
+            listed = list(known_entities.values())[:_MAX_KNOWN_IN_PROMPT]
+            user_msg += _KNOWN_ENTITIES_PROMPT.format(
+                known="\n".join(f"- {k['name']} ({k['type']})" for k in listed))
+        if focus:
+            user_msg += _FOCUS_PROMPT.format(focus=focus)
 
         messages = [
             {"role": "system", "content": system_msg},
@@ -146,6 +222,12 @@ class NERExtractor:
         if not parts:
             parts.append("No specific ontology defined. Extract all entities and relations you find.")
 
+        # Optional mode-specific guidance (cyber mode's security ontology carries some)
+        hints = ontology.get("extraction_hints") or []
+        if hints:
+            parts.append("\nExtraction guidance:")
+            parts.extend(f"  - {h}" for h in hints)
+
         return "\n".join(parts)
 
     def _validate_and_clean(
@@ -213,21 +295,17 @@ class NERExtractor:
 
             # Ensure source and target entities exist
             # (they might not if LLM hallucinated a relation without the entity)
-            if source.lower() not in entity_names_lower:
-                cleaned_entities.append({
-                    "name": source,
-                    "type": "Entity",
-                    "attributes": {},
-                })
-                entity_names_lower.add(source.lower())
-
-            if target.lower() not in entity_names_lower:
-                cleaned_entities.append({
-                    "name": target,
-                    "type": "Entity",
-                    "attributes": {},
-                })
-                entity_names_lower.add(target.lower())
+            # (strict ontologies ask for source_type/target_type, used here when valid)
+            for end, declared in ((source, relation.get("source_type")),
+                                  (target, relation.get("target_type"))):
+                if end.lower() not in entity_names_lower:
+                    declared = str(declared or "").strip()
+                    cleaned_entities.append({
+                        "name": end,
+                        "type": declared if declared in valid_entity_types else "Entity",
+                        "attributes": {},
+                    })
+                    entity_names_lower.add(end.lower())
 
             cleaned_relations.append({
                 "source": source,
@@ -240,3 +318,112 @@ class NERExtractor:
             "entities": cleaned_entities,
             "relations": cleaned_relations,
         }
+
+    @staticmethod
+    def _apply_strict(
+        extraction: Dict[str, Any],
+        ontology: Dict[str, Any],
+        known_entities: Dict[str, Dict[str, str]],
+    ) -> Dict[str, Any]:
+        """
+        For ontologies marked "strict" (cyber mode):
+        - drop entities whose type is not in the ontology;
+        - keep a relation only if its type exists and its endpoints have types the ontology allows
+          for it; a relation that is only backwards is turned around;
+        - endpoints may be entities from earlier chunks (known_entities); they are added to the
+          entity list so the storage can link them, with empty attributes (which keep the old ones);
+        - drop duplicate relations.
+        """
+        valid_types = {et.get("name") for et in ontology.get("entity_types", []) if isinstance(et, dict)}
+        allowed: Dict[str, set] = {}
+        for rt in ontology.get("relation_types", ontology.get("edge_types", [])):
+            if isinstance(rt, dict):
+                allowed[rt.get("name")] = {
+                    (st.get("source"), st.get("target")) for st in rt.get("source_targets", [])
+                }
+
+        # Tidy names so near-duplicates merge: "A disgruntled former employee" and
+        # "Weakness: RDP open to internet" become "Disgruntled former employee" and "RDP open to internet"
+        def tidy(name: str) -> str:
+            name = name.strip()
+            for t in valid_types:
+                if name.lower().startswith(t.lower() + ":"):
+                    name = name[len(t) + 1:].strip()
+            for article in ("a ", "an ", "the "):
+                if name.lower().startswith(article) and len(name) > len(article) + 2:
+                    name = name[len(article)].upper() + name[len(article) + 1:]
+                    break
+            return name
+
+        for e in extraction["entities"]:
+            e["name"] = tidy(e["name"])
+        for r in extraction["relations"]:
+            r["source"], r["target"] = tidy(r["source"]), tidy(r["target"])
+        # The same entity may now appear twice: keep the first
+        unique: Dict[str, Dict[str, Any]] = {}
+        for e in extraction["entities"]:
+            unique.setdefault(e["name"].lower(), e)
+        extraction = {"entities": list(unique.values()), "relations": extraction["relations"]}
+
+        entities = [e for e in extraction["entities"] if e["type"] in valid_types]
+        # A name already in the graph keeps its first type (a node must not gain a second type)
+        for e in entities:
+            known = known_entities.get(e["name"].lower())
+            if known and known["type"] in valid_types:
+                e["type"] = known["type"]
+        types = {k: v["type"] for k, v in known_entities.items()}
+        types.update({e["name"].lower(): e["type"] for e in entities})
+        in_chunk = {e["name"].lower() for e in entities}
+        untyped = {e["name"].lower(): e for e in extraction["entities"] if e["type"] not in valid_types}
+
+        relations, seen = [], set()
+        dropped = 0
+        for r in extraction["relations"]:
+            rtype = r["type"]
+            src, tgt = r["source"], r["target"]
+            st, tt = types.get(src.lower()), types.get(tgt.lower())
+            pairs = allowed.get(rtype)
+            if pairs is None:
+                dropped += 1
+                continue
+            # An end without a type gets one when the relation allows only one type there
+            # (e.g. the target of HAS_WEAKNESS can only be a Weakness).
+            if st is None and tt is not None:
+                options = {s for s, t in pairs if t == tt}
+                if len(options) == 1:
+                    st = options.pop()
+            elif tt is None and st is not None:
+                options = {t for s, t in pairs if s == st}
+                if len(options) == 1:
+                    tt = options.pop()
+            if st is None or tt is None:
+                dropped += 1
+                continue
+            for name, inferred in ((src, st), (tgt, tt)):
+                key = name.lower()
+                if key not in types:
+                    types[key] = inferred
+                    base = untyped.get(key, {"name": name, "attributes": {}})
+                    entities.append({"name": base["name"], "type": inferred,
+                                     "attributes": base.get("attributes", {})})
+                    in_chunk.add(key)
+            if (st, tt) not in pairs:
+                if (tt, st) in pairs:
+                    src, tgt = tgt, src
+                else:
+                    dropped += 1
+                    continue
+            key = (src.lower(), rtype, tgt.lower())
+            if key in seen:
+                continue
+            seen.add(key)
+            for name in (src, tgt):
+                if name.lower() not in in_chunk:
+                    known = known_entities[name.lower()]
+                    entities.append({"name": known["name"], "type": known["type"], "attributes": {}})
+                    in_chunk.add(name.lower())
+            relations.append({**r, "source": src, "target": tgt})
+
+        if dropped:
+            logger.info(f"Strict ontology: dropped {dropped} relation(s) with unknown or disallowed types")
+        return {"entities": entities, "relations": relations}

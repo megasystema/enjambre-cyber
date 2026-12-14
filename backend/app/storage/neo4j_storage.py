@@ -6,6 +6,7 @@ Includes: CRUD, NER/RE-based text ingestion, hybrid search, retry logic.
 """
 
 import json
+import re
 import time
 import uuid
 import logging
@@ -21,6 +22,9 @@ from neo4j.exceptions import (
 
 from ..config import Config
 from .graph_storage import GraphStorage
+
+# Entity type labels are written into Cypher text, so only plain names are allowed.
+_SAFE_LABEL = re.compile(r'^[A-Za-z_][A-Za-z0-9_]*$')
 from .embedding_service import EmbeddingService
 from .ner_extractor import NERExtractor
 from .search_service import SearchService
@@ -173,6 +177,22 @@ class Neo4jStorage(GraphStorage):
     # Add data (NER → nodes/edges)
     # ----------------------------------------------------------------
 
+    def _known_entities(self, graph_id: str) -> Dict[str, Dict[str, str]]:
+        """name_lower -> {name, type} of the entities already in a graph."""
+        def _read(tx):
+            res = tx.run(
+                "MATCH (n:Entity {graph_id: $gid}) RETURN n.name AS name, labels(n) AS labels",
+                gid=graph_id,
+            )
+            out = {}
+            for r in res:
+                types = [l for l in (r["labels"] or []) if l != "Entity"]
+                if r["name"] and types:
+                    out[r["name"].lower()] = {"name": r["name"], "type": types[0]}
+            return out
+        with self._driver.session() as session:
+            return session.execute_read(_read)
+
     def add_text(self, graph_id: str, text: str) -> str:
         """Process text: NER/RE → batch embed → create nodes/edges → return episode_id."""
         episode_id = str(uuid.uuid4())
@@ -181,9 +201,13 @@ class Neo4jStorage(GraphStorage):
         # Get ontology for NER guidance
         ontology = self.get_ontology(graph_id)
 
+        # Strict ontologies (cyber mode) reuse the names and types already in the graph,
+        # so later chunks link to the same entities instead of creating near-duplicates.
+        known_entities = self._known_entities(graph_id) if ontology.get("strict") else None
+
         # Extract entities and relations
         logger.info(f"[add_text] Starting NER extraction for chunk ({len(text)} chars)...")
-        extraction = self._ner.extract(text, ontology)
+        extraction = self._ner.extract(text, ontology, known_entities=known_entities)
         entities = extraction.get("entities", [])
         relations = extraction.get("relations", [])
 
@@ -259,7 +283,8 @@ class Neo4jStorage(GraphStorage):
                         ON MATCH SET
                             n.summary = CASE WHEN n.summary = '' OR n.summary IS NULL
                                 THEN $summary ELSE n.summary END,
-                            n.attributes_json = $attrs_json,
+                            n.attributes_json = CASE WHEN $attrs_json = '{}'
+                                THEN n.attributes_json ELSE $attrs_json END,
                             n.embedding = $embedding
                         RETURN n.uuid AS uuid
                         """,
@@ -278,8 +303,10 @@ class Neo4jStorage(GraphStorage):
                 actual_uuid = self._call_with_retry(session.execute_write, _merge_entity)
                 entity_uuid_map[ename.lower()] = actual_uuid
 
-                # Add entity type label
-                if etype and etype != "Entity":
+                # Add entity type label (only plain names: the label is put into the query text)
+                if etype and etype != "Entity" and not _SAFE_LABEL.match(etype):
+                    logger.warning(f"Not using unsafe type label {etype!r} for '{ename}'")
+                elif etype and etype != "Entity":
                     try:
                         def _add_label(tx, _name_lower=ename.lower()):
                             tx.run(
@@ -307,6 +334,17 @@ class Neo4jStorage(GraphStorage):
                         f"entity not found in extraction results"
                     )
                     continue
+
+                # Strict ontologies (cyber mode) keep one link per source, type and target
+                if ontology.get("strict"):
+                    def _exists(tx, _s=source_uuid, _t=target_uuid, _n=rtype):
+                        return tx.run(
+                            "MATCH (:Entity {uuid: $s})-[r:RELATION {graph_id: $gid, name: $n}]->"
+                            "(:Entity {uuid: $t}) RETURN count(r) AS c",
+                            s=_s, t=_t, n=_n, gid=graph_id,
+                        ).single()["c"] > 0
+                    if session.execute_read(_exists):
+                        continue
 
                 fact_embedding = relation_embeddings[idx] if idx < len(relation_embeddings) else []
                 r_uuid = str(uuid.uuid4())
