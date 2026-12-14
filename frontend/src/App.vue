@@ -1,5 +1,7 @@
 <template>
   <router-view />
+  <!-- The Enjambre logo as a faint watermark across the whole site; it never takes clicks. -->
+  <div class="enj-watermark" aria-hidden="true"></div>
 </template>
 
 <script setup>
@@ -21,6 +23,17 @@
   color: #000000;
   background-color: #ffffff;
 }
+
+.enj-watermark {
+  position: fixed;
+  inset: 0;
+  background: url('/enjambre-mark.svg') no-repeat center 58% / min(62vh, 62vw);
+  opacity: 0.06;
+  pointer-events: none;
+  z-index: 9000;
+}
+
+@media print { .enj-watermark { display: none; } }
 
 ::-webkit-scrollbar {
   width: 8px;
