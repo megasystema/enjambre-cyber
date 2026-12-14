@@ -45,8 +45,14 @@ async function download(url, file) {
 
 function extract(archive, into) {
   // tar opens both .zip and .tar.gz (Windows 10+ ships bsdtar as tar.exe).
-  const r = spawnSync('tar', ['-xf', archive, '-C', into], { stdio: 'inherit' })
-  if (r.status !== 0) throw new Error(`could not unpack ${archive}`)
+  // On Windows use the system's own tar.exe: Git's tar, often first on PATH, cannot open "C:\\..." paths or zips.
+  const tar = IS_WIN ? path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe') : 'tar'
+  const r = spawnSync(tar, ['-xf', archive, '-C', into], { stdio: 'inherit' })
+  if (r.status !== 0) {
+    const e = new Error(`could not unpack ${path.basename(archive)} (delete the tools folder and run it again)`)
+    e.unpack = true
+    throw e
+  }
 }
 
 function newestDir(prefix) {
@@ -107,5 +113,7 @@ async function main() {
     c.green(`Listo. .env apunta a tools/${neoDir}; \`npm run dev\` inicia Neo4j junto con lo demás.`))
 }
 
-main().catch((e) => fail(`Neo4j install failed: ${e.message}. Check your internet connection and run it again.`,
-  `La instalación de Neo4j falló: ${e.message}. Revisa tu conexión a internet y ejecútalo otra vez.`))
+main().catch((e) => e.unpack
+  ? fail(`Neo4j install failed: ${e.message}.`, `La instalación de Neo4j falló: ${e.message}.`)
+  : fail(`Neo4j install failed: ${e.message}. Check your internet connection and run it again.`,
+    `La instalación de Neo4j falló: ${e.message}. Revisa tu conexión a internet y ejecútalo otra vez.`))

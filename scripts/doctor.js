@@ -72,6 +72,7 @@ async function main() {
   console.log('')
   if (fails) console.log(c.red(tr(`${fails} problem(s) to fix before Enjambre can run.`, `${fails} problema(s) por resolver antes de usar Enjambre.`)))
   else if (warns) console.log(c.yellow(tr('Ready: you can run `npm run dev`. The warnings only limit some extras.', 'Listo: puedes ejecutar `npm run dev`. Los avisos solo limitan algunos extras.')))
+  else if (backendUp) console.log(c.green(tr('All good: Enjambre is running at http://localhost:3000', 'Todo bien: Enjambre está en marcha en http://localhost:3000')))
   else console.log(c.green(tr('All good: run `npm run dev` and open http://localhost:3000', 'Todo bien: ejecuta `npm run dev` y abre http://localhost:3000')))
   if (quick) console.log(c.dim(tr('(--quick: the AI key was not tested)', '(--quick: no se probó la clave de IA)')))
   console.log(c.dim(tr('Asking for help? Paste this output in a GitHub issue: it contains no keys.', '¿Pides ayuda? Pega esta salida en un issue de GitHub: no contiene claves.')))
