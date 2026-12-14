@@ -172,3 +172,27 @@ Working name: Cyber Swarm (the final name is still to be chosen). Plan: [docs/CY
 - Sample company: the 4 cashiers carry the most risk (35%) and are the best first training (risk 10.81 -> 5.41);
   serious damage per campaign falls from 5.29 to 2.31 with everyone trained and to 1.08 with the settings too.
   Sample report: `examples/ferreteria-norte/sample-phishing.md`.
+
+## Phase 7: code security review (2026-12-14)
+
+- **Code review** (`backend/app/cyber/codereview.py`, `POST /api/simulation/cyber/review`, `pipeline.py review`):
+  a read-only review of a local folder by a panel:
+  - a rule pass with no AI: SQL, command and code injection, template injection and unescaped output, path
+    traversal, request forgery, open redirects, unsafe deserialization, hard-coded secrets, weak password
+    hashing, predictable random tokens, debug mode, certificate checks, open CORS, and private-looking routes
+    without the login check the project uses elsewhere. Values that come from the request are tracked within
+    each function;
+  - three AI reviewers (input handling; access control; secrets, crypto and configuration) given numbered code
+    with secrets masked;
+  - a referee in code that keeps a finding only if the code it quotes is on the line it names, merges
+    duplicates (related CWEs count as the same problem) and marks findings from two or more members as high
+    confidence; a skeptical AI referee may dismiss AI-only findings, which the report lists.
+- Safety: files are only read, nothing is run; `.env`, key and credential files are listed but never opened;
+  secret values are masked for the AI and in the report; text that looks like an attack payload is removed; the
+  API reads only folders under `CYBER_REVIEW_ROOTS` (default: `examples/`), checked after resolving links and
+  `..`; AI cost is estimated first and needs `approve_cost` above $0.05.
+- Sample: `examples/ferreteria-norte/sample-webshop/` (a deliberately insecure fictional Flask plugin), with its
+  answer key kept outside the folder (`sample-webshop-PLANTED.md`). The panel finds all 9 planted problems with
+  no false findings (`sample-review.md`). The AI reviewers alone (gpt-4o-mini) find 5 of 9; the rule pass
+  alone finds 9 of 9, but its rules were written with this sample in view. On this project's own backend the
+  rule pass reports nothing after tuning.

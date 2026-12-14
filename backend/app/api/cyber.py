@@ -238,3 +238,50 @@ def cyber_phishing_get(simulation_id):
         return jsonify({"success": False, "error": "No phishing analysis yet: POST to this address to run one"}), 404
     return jsonify({"success": True, "data": {"roles": a["roles"], "summary": a.get("summary"),
                                               "examples": a["examples"], "markdown": a["markdown"]}})
+
+
+# ---------------------------------------------------------------- mode B: code security review
+def _review_dir():
+    return os.path.join(os.path.dirname(SimulationManager.SIMULATION_DATA_DIR), "cyber_reviews")
+
+
+@simulation_bp.route('/cyber/review', methods=['POST'])
+def cyber_review():
+    """Read-only security review of a local folder under CYBER_REVIEW_ROOTS. With the AI panel, the cost is
+    estimated first; above a few cents it needs approve_cost=true."""
+    from ..cyber import codereview as cr
+    data = request.get_json() or {}
+    path = (data.get("path") or "").strip()
+    if not path:
+        return jsonify({"success": False, "error": "path is required", "allowed_roots": cr.allowed_roots()}), 400
+    try:
+        root = cr.check_path(path)
+    except PermissionError as e:
+        return jsonify({"success": False, "error": str(e), "allowed_roots": cr.allowed_roots()}), 403
+    except ValueError as e:
+        return jsonify({"success": False, "error": str(e)}), 400
+    use_llm = bool(data.get("use_llm", True))
+    llm = None
+    if use_llm:
+        est = cr.estimate_cost(cr.collect(root)["files"])
+        if est["needs_approval"] and not data.get("approve_cost"):
+            return jsonify({"success": False, "error": "This review needs approval: resend with approve_cost=true",
+                            "estimate": est}), 402
+        from ..utils.llm_client import LLMClient
+        llm = LLMClient()
+    r = cr.review(root, llm)
+    md = cr.save(r, _review_dir())
+    return jsonify({"success": True, "data": {"review_id": r["review_id"], "findings": r["findings"],
+                                              "files_reviewed": len(r["files_reviewed"]), "markdown": md}})
+
+
+@simulation_bp.route('/cyber/review/<review_id>', methods=['GET'])
+def cyber_review_get(review_id):
+    import re as _re
+    if not _re.fullmatch(r"rev_[0-9a-f]{10}", review_id):
+        return jsonify({"success": False, "error": "Bad review id"}), 400
+    r = runner.load_json(os.path.join(_review_dir(), review_id + ".json"))
+    if not r:
+        return jsonify({"success": False, "error": "Review not found"}), 404
+    return jsonify({"success": True, "data": {"review_id": review_id, "findings": r["findings"],
+                                              "markdown": r["markdown"]}})

@@ -8,6 +8,7 @@
   python scripts/cyber/pipeline.py chat    --simulation SIM_ID [--agent red-1] "question"
   python scripts/cyber/pipeline.py drill   --simulation SIM_ID --out drill.md [--runs 20] [--scenario ransomware_weekend] [--no-llm]
   python scripts/cyber/pipeline.py phishing --simulation SIM_ID --out phishing.md [--runs 200] [--no-llm]
+  python scripts/cyber/pipeline.py review  PATH --out review.md [--no-llm] [--approve-cost]   (PATH under CYBER_REVIEW_ROOTS)
 
 `graph` uploads documents and builds the knowledge graph; it prints the project and graph ids.
 Only the standard library is used.
@@ -203,6 +204,23 @@ def cmd_phishing(a):
         print(f"phishing report saved to {a.out}")
 
 
+def cmd_review(a):
+    body = {"path": os.path.abspath(a.path), "use_llm": not a.no_llm, "approve_cost": a.approve_cost}
+    try:
+        d = call("POST", "/api/simulation/cyber/review", body, timeout=900)["data"]
+    except urllib.error.HTTPError as e:
+        err = json.loads(e.read() or b"{}")
+        if "estimate" in err:
+            sys.exit(f"{err['error']}\nEstimate: {err['estimate']}")
+        sys.exit(err.get("error", str(e)) + (f"\nAllowed: {err['allowed_roots']}" if "allowed_roots" in err else ""))
+    for f in d["findings"]:
+        print(f"- [{f['severity']}] {f['file']}:{f['line']} {f['title']} ({f['cwe']}; {', '.join(f['found_by'])})")
+    if a.out:
+        with open(a.out, "w", encoding="utf-8") as fh:
+            fh.write(d["markdown"])
+        print(f"review {d['review_id']} saved to {a.out}")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -243,13 +261,18 @@ def main():
     ph.add_argument("--runs", type=int, default=200)
     ph.add_argument("--no-llm", action="store_true", help="template examples only (no AI-written examples)")
     ph.add_argument("--out", help="save the report (markdown) here")
+    rv = sub.add_parser("review", help="cyber: read-only code security review of a local folder")
+    rv.add_argument("path")
+    rv.add_argument("--no-llm", action="store_true", help="rule pass only (no AI panel, no cost)")
+    rv.add_argument("--approve-cost", action="store_true", help="approve the AI cost shown by a previous attempt")
+    rv.add_argument("--out", help="save the review (markdown) here")
     c = sub.add_parser("chat", help="cyber: ask the analyst or interview an agent")
     c.add_argument("--simulation", required=True)
     c.add_argument("--agent", default="analyst")
     c.add_argument("--seed", type=int)
     c.add_argument("message", nargs="+")
     a = ap.parse_args()
-    {"graph": cmd_graph, "prepare": cmd_prepare, "run": cmd_run, "batch": cmd_batch, "report": cmd_report, "chat": cmd_chat, "drill": cmd_drill, "phishing": cmd_phishing}[a.cmd](a)
+    {"graph": cmd_graph, "prepare": cmd_prepare, "run": cmd_run, "batch": cmd_batch, "report": cmd_report, "chat": cmd_chat, "drill": cmd_drill, "phishing": cmd_phishing, "review": cmd_review}[a.cmd](a)
 
 
 if __name__ == "__main__":
