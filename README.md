@@ -77,7 +77,7 @@ any OpenAI-compatible service works). No other sign-ups, no Docker, no Java to s
 Python is handled for you. Tested on Windows 11; the scripts also run on macOS and Linux.
 
 ```bash
-git clone https://github.com/OWNER/enjambre-cyber.git
+git clone https://github.com/megasystema/enjambre-cyber.git
 cd enjambre-cyber
 npm run setup:all     # installs everything (uv and Python too, if missing); safe to run again
 npm run init          # asks for your provider and key (hidden as you type) and writes .env

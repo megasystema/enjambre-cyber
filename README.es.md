@@ -80,7 +80,7 @@ instalar Java a mano. Python se instala solo. Probado en Windows 11; los scripts
 macOS y Linux.
 
 ```bash
-git clone https://github.com/OWNER/enjambre-cyber.git
+git clone https://github.com/megasystema/enjambre-cyber.git
 cd enjambre-cyber
 npm run setup:all     # instala todo (también uv y Python si faltan); se puede repetir sin problema
 npm run init          # pregunta su proveedor y su clave (no se ve al escribir) y crea .env
