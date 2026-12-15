@@ -21,13 +21,14 @@ response plan. Enjambre turns them into a **security graph**, creates a swarm of
 staff and a referee) and lets them play it out, many times, with seeded dice. Then it tells you, with numbers,
 what is likely to go wrong and what to fix first.
 
-It has four modes:
+It has five modes:
 
 | Mode | What it answers |
 |---|---|
 | **A · Attack and defense** | Which attack paths reach the critical data and money, how often, and which fix cuts the most attacks (each fix is tested with a what-if batch). |
 | **D · Incident drill** | Starts in the middle of an incident and tests the written response plan: who is called, who is available, how long each step takes, where the plan has gaps. |
 | **C · Phishing awareness** | Which roles are most likely to fall for phishing, what damage a click leads to, and how much training would help. Training examples are marked SIMULATION and have their links removed. |
+| **E · Breach aftermath** | What happens online after the incident becomes public. Customers, staff, a journalist, a regulator, a competitor, a researcher, a neighbourhood page and the attacker react on a made-up social network for two days, once for each way the company can answer (silence, early and honest, denial, late). It shows how many customers leave, how trust moves and which rumours spread, and gives a first statement to adapt. |
 | **B · Code review** | A read-only security review of a local code folder by a rule pass, three AI reviewers and a referee. Secret values are masked; secret files are never opened; nothing is run. |
 
 Every mode has a report in plain language, and you can **chat** with the analyst or interview any agent
@@ -49,6 +50,8 @@ kept if every number in it is in the computed results.
 | D · incident drill | C · phishing awareness |
 | ![Code review](./docs/screenshots/07-code-review.png) | ![Spanish](./docs/screenshots/08-drill-spanish.png) |
 | B · code review of the sample web shop | The same page in Spanish |
+| ![Breach aftermath](./docs/screenshots/09-aftermath.png) | ![Aftermath feed](./docs/screenshots/10-aftermath-feed.png) |
+| E · breach aftermath: four answers compared | E · the simulated feed and a first statement |
 
 ## Try it with the sample company
 
@@ -58,7 +61,8 @@ a saved graph, at no AI cost. Sample outputs of every mode are in that folder:
 [attack and defense](./examples/ferreteria-norte/sample-report.md),
 [drill](./examples/ferreteria-norte/sample-drill.md),
 [phishing](./examples/ferreteria-norte/sample-phishing.md),
-[code review](./examples/ferreteria-norte/sample-review.md).
+[code review](./examples/ferreteria-norte/sample-review.md),
+[breach aftermath](./examples/ferreteria-norte/sample-aftermath.md).
 
 The folder also holds a small, deliberately vulnerable web shop
 ([sample-webshop](./examples/ferreteria-norte/sample-webshop/)) with an
@@ -89,7 +93,7 @@ paste its output into an issue.
 
 ### Neo4j (only for your own documents)
 
-The sample company and all four modes run without Neo4j. To build a graph from **your own documents**:
+The sample company and all five modes run without Neo4j. To build a graph from **your own documents**:
 
 ```bash
 npm run neo4j:install   # downloads Neo4j Community + Java 21 into tools/ (about 360 MB), sets it up
@@ -146,6 +150,8 @@ With `gpt-4o-mini`, everything is cheap, but not free:
 | Code review with the AI reviewers | a few cents for a small project; above $0.05 the page asks first |
 | Batches where the AI decides every move | shown before the run; the page asks first |
 | Spanish version of a report | about 1 cent, then saved |
+| Breach aftermath with rule-based agents | free |
+| Breach aftermath where the AI writes every post (40 agents, 4 answers) | about 5-15 cents; the page shows the estimate and asks first |
 
 ## Command line
 

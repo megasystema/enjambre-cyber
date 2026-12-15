@@ -22,13 +22,14 @@ y plan de respuesta a incidentes. Enjambre los convierte en un **grafo de seguri
 agentes (atacantes, defensores, personal y un árbitro) y los hace jugar, muchas veces, con dados de semilla fija.
 Luego le dice, con números, qué es probable que salga mal y qué corregir primero.
 
-Tiene cuatro modos:
+Tiene cinco modos:
 
 | Modo | Qué responde |
 |---|---|
 | **A · Ataque y defensa** | Qué caminos de ataque llegan a los datos y al dinero críticos, con qué frecuencia, y qué corrección corta más ataques (cada corrección se prueba con una tanda hipotética). |
 | **D · Simulacro de incidente** | Empieza en medio de un incidente y pone a prueba el plan de respuesta escrito: a quién se llama, quién está disponible, cuánto tarda cada paso y dónde falla el plan. |
 | **C · Phishing** | Qué puestos tienen más riesgo de caer en phishing, qué daño provoca un clic y cuánto ayudaría la capacitación. Los ejemplos de entrenamiento llevan la marca SIMULACIÓN y no tienen enlaces. |
+| **E · Después del ataque** | Qué pasa en redes cuando el incidente se hace público. Clientes, empleados, una periodista, un regulador, la competencia, un investigador, una página del barrio y el atacante reaccionan en una red social inventada durante dos días, una vez por cada forma de responder de la empresa (silencio, aviso temprano y honesto, negarlo, aviso tardío). Muestra cuántos clientes se van, cómo cambia la confianza y qué rumores circulan, y propone un primer comunicado para adaptar. |
 | **B · Revisión de código** | Revisión de seguridad de solo lectura de una carpeta de código local, con una pasada de reglas, tres revisores de IA y un árbitro. Los secretos se enmascaran, los archivos de secretos nunca se abren y no se ejecuta nada. |
 
 Cada modo tiene un informe en lenguaje sencillo, y puede **conversar** con el analista o entrevistar a cualquier
@@ -51,6 +52,8 @@ está en los resultados calculados.
 | D · simulacro de incidente | C · phishing |
 | ![Revisión de código](./docs/screenshots/07-code-review.png) | ![Español](./docs/screenshots/08-drill-spanish.png) |
 | B · revisión de código de la tienda web de muestra | La misma página en español |
+| ![Después del ataque](./docs/screenshots/09-aftermath.png) | ![Muro simulado](./docs/screenshots/10-aftermath-feed.png) |
+| E · después del ataque: cuatro respuestas comparadas | E · el muro simulado y un primer comunicado |
 
 ## Pruébelo con la empresa de muestra
 
@@ -60,7 +63,8 @@ segundos desde un grafo guardado, sin costo de IA. En esa carpeta hay salidas de
 (en inglés): [ataque y defensa](./examples/ferreteria-norte/sample-report.md),
 [simulacro](./examples/ferreteria-norte/sample-drill.md),
 [phishing](./examples/ferreteria-norte/sample-phishing.md),
-[revisión de código](./examples/ferreteria-norte/sample-review.md).
+[revisión de código](./examples/ferreteria-norte/sample-review.md),
+[después del ataque](./examples/ferreteria-norte/sample-aftermath.md).
 
 La carpeta también tiene una pequeña tienda web vulnerable a propósito
 ([sample-webshop](./examples/ferreteria-norte/sample-webshop/)) con la
@@ -92,7 +96,7 @@ puede pegar su salida en un issue.
 
 ### Neo4j (solo para sus propios documentos)
 
-La empresa de ejemplo y los cuatro modos funcionan sin Neo4j. Para crear un grafo con **sus documentos**:
+La empresa de ejemplo y los cinco modos funcionan sin Neo4j. Para crear un grafo con **sus documentos**:
 
 ```bash
 npm run neo4j:install   # descarga Neo4j Community + Java 21 en tools/ (unos 360 MB) y lo configura
@@ -149,6 +153,8 @@ Con `gpt-4o-mini` todo es barato, pero no gratis:
 | Revisión de código con los revisores de IA | unos centavos en un proyecto pequeño; por encima de USD 0,05 la página pregunta antes |
 | Tandas donde la IA decide cada jugada | se muestra antes; la página pregunta antes |
 | Versión en español de un informe | cerca de 1 centavo, y luego queda guardada |
+| Después del ataque con agentes por reglas | gratis |
+| Después del ataque con la IA escribiendo cada publicación (40 agentes, 4 respuestas) | unos 5-15 centavos; la página muestra el cálculo y pregunta antes |
 
 ## Línea de comandos
 

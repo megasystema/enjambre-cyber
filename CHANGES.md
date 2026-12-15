@@ -268,3 +268,37 @@ Clean-clone test on Windows 11: setup 68 s (packages cached), init + key check O
 with no key and no Neo4j, drill without a key says "No AI key: run npm run init", neo4j:install 18 s,
 `npm run dev` starts Neo4j, doctor all green. Four snags found and fixed on the way (bare 500 error,
 wrong "key set" message, Node warning, Git's tar on Windows).
+
+## Phase 11: E · breach aftermath, the social mode (2026-12-14)
+
+Goal: bring back what MiroFish's social simulation did well (many people reacting to each other on a feed)
+for the question a small company actually faces: the attack is public, what do we say?
+
+- New light feed engine (`backend/app/cyber/aftermath.py`) instead of OASIS: no torch, and the same people
+  and the same dice for every answer, so the only thing that changes between runs is what the company says.
+- Cast from the security graph: the company account, its real staff, customers in four segments, a local
+  journalist, a regulator (personal-data leaks only), a competitor, a security researcher, a neighbourhood
+  page, the attacker or the supplier. Staff never take more than a quarter of the places.
+- Three incidents (data leak, ransomware over the weekend, diverted supplier payment); by default the one
+  most likely to become public, from the attack runs. Four answers: silence, early and honest, denial,
+  late (day 2). Rounds of 4 hours, two days by default.
+- Rules brain (free, repeatable) or AI brain (each agent writes its own posts in its own style; posts are
+  cleaned of links, addresses, long numbers and code). Agents label their own trust, claims and whether they
+  will leave; rumours are claims that are false for this incident. People who only read still like posts.
+- Report: answers ranked by customers who say they will leave, trust hour by hour, rumours by claim, press
+  and regulator posts; a summary kept only if its numbers are in the results; a first statement to adapt,
+  who to tell in order and rules for every post. Chat with any account in the feed ("why did you post that?").
+- `POST/GET /api/simulation/<id>/cyber/aftermath`, `.../status`, `.../options`; with the AI, the first call
+  answers 402 with a cost estimate and the page asks before running.
+- Page tab "E · Breach aftermath" in EN/ES: comparison cards, trust chart, feed replay with a time slider,
+  statement with a copy button.
+
+- The ranking sentence is written by code from the table; the AI may only explain what differed, and a
+  sentence that ranks or uses a number not in the results is dropped. Answers within 15% of the customers of
+  the best are marked "too close to call" (one AI run varies), with a seed field to run it again.
+- 10 offline tests.
+
+AI runs on the sample (ransomware, 40 agents, 4 answers, gpt-4o-mini): 249 calls, about 7 cents, 75 s each.
+Customers who said they would leave, of 25: first run early 3, late 3, silence 7, denial 11; second run
+late 5, early 9, silence 11, denial 12. Silence and denial lost the most both times; early vs late is
+within the noise of one run, which is why the page now says so.

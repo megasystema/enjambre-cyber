@@ -59,6 +59,7 @@
         <SimpleMode v-if="seen.phish" v-show="tab === 'phish'" :title="t('phishTitle')" :desc="t('phishDesc')"
                     :ai-label="t('phishAi')" :button-label="t('runPhish')" :default-runs="200" :min-runs="10" :max-runs="2000"
                     :run="(b) => cyberApi.phishing(simulationId, b)" :load="() => cyberApi.getPhishing(simulationId)" @changed="refresh" />
+        <AftermathMode v-if="seen.aftermath" v-show="tab === 'aftermath'" :simulation-id="simulationId" @changed="refresh" />
         <ReviewMode v-if="seen.review" v-show="tab === 'review'" />
         <ChatPanel v-if="seen.chat" v-show="tab === 'chat'" :simulation-id="simulationId" :agents="ov.agents" />
       </template>
@@ -78,17 +79,18 @@ import AttackMode from '../components/cyber/AttackMode.vue'
 import SimpleMode from '../components/cyber/SimpleMode.vue'
 import ReviewMode from '../components/cyber/ReviewMode.vue'
 import ChatPanel from '../components/cyber/ChatPanel.vue'
+import AftermathMode from '../components/cyber/AftermathMode.vue'
 
 const props = defineProps({ simulationId: String })
 const ov = ref(null)
 const error = ref('')
-const tab = ref(['overview','attack','drill','phish','review','chat'].includes(new URLSearchParams(location.search).get('tab')) ? new URLSearchParams(location.search).get('tab') : 'overview')
+const tab = ref(['overview','attack','drill','phish','aftermath','review','chat'].includes(new URLSearchParams(location.search).get('tab')) ? new URLSearchParams(location.search).get('tab') : 'overview')
 const seen = reactive({ overview: true, [tab.value]: true })   // mount a mode the first time its tab opens, then keep it
 watch(tab, (v) => { seen[v] = true })
 const tabs = [
   { id: 'overview', label: 'tabOverview' }, { id: 'attack', label: 'tabAttack', has: 'report' },
   { id: 'drill', label: 'tabDrill', has: 'drill' }, { id: 'phish', label: 'tabPhish', has: 'phishing' },
-  { id: 'review', label: 'tabReview' }, { id: 'chat', label: 'tabChat' },
+  { id: 'aftermath', label: 'tabAftermath', has: 'aftermath' }, { id: 'review', label: 'tabReview' }, { id: 'chat', label: 'tabChat' },
 ]
 const byTeam = (team) => (ov.value ? ov.value.agents.filter((a) => a.team === team) : [])
 

@@ -156,7 +156,7 @@ def cyber_chat(simulation_id):
     from ..utils.llm_client import LLMClient
     try:
         out = chat(manager._get_simulation_dir(simulation_id), agent_id, message, data.get("history"), LLMClient(),
-                   seed=seed)
+                   seed=seed, strategy=data.get("strategy"))
     except ValueError as e:
         return jsonify({"success": False, "error": str(e)}), 400
     return jsonify({"success": True, "data": out})
@@ -238,6 +238,88 @@ def cyber_phishing_get(simulation_id):
         return jsonify({"success": False, "error": "No phishing analysis yet: POST to this address to run one"}), 404
     return jsonify({"success": True, "data": {"roles": a["roles"], "summary": a.get("summary"),
                                               "examples": a["examples"], "markdown": a["markdown"]}})
+
+
+# ---------------------------------------------------------------- mode E: breach aftermath
+@simulation_bp.route('/<simulation_id>/cyber/aftermath/options', methods=['GET'])
+def cyber_aftermath_options(simulation_id):
+    """Incidents to choose from (with how often mode A ended in each), answers, and the default."""
+    manager, state, err = _cyber_sim(simulation_id)
+    if err:
+        return err
+    from ..cyber import aftermath
+    results = runner.load_json(os.path.join(manager._get_simulation_dir(simulation_id), "cyber_results.json"))
+    rates = aftermath.scenario_rates(results)
+    return jsonify({"success": True, "data": {
+        "scenarios": {k: {"title": v["title"], "rate_in_attack_runs": rates[k]} for k, v in aftermath.SCENARIOS.items()},
+        "default_scenario": aftermath.pick_scenario(results),
+        "strategies": {k: aftermath.STRATEGY_TITLES[k] for k in aftermath.STRATEGIES}}})
+
+
+@simulation_bp.route('/<simulation_id>/cyber/aftermath', methods=['POST'])
+def cyber_aftermath(simulation_id):
+    """Breach aftermath (mode E). Runs in the background: poll .../aftermath/status, then GET .../aftermath.
+    With the AI deciding, the first call answers 402 with a cost estimate; resend with approve_cost: true."""
+    manager, state, err = _cyber_sim(simulation_id)
+    if err:
+        return err
+    from ..cyber import aftermath
+    data = request.get_json() or {}
+    try:
+        n_agents = _int(data, "agents", 40, 20, 100)
+        rounds = _int(data, "rounds", 12, 6, 18)
+        seed = _int(data, "seed", 1, 0, 10 ** 9)
+    except ValueError as e:
+        return jsonify({"success": False, "error": str(e)}), 400
+    scenario = data.get("scenario") or None
+    if scenario in ("auto", ""):
+        scenario = None
+    if scenario and scenario not in aftermath.SCENARIOS:
+        return jsonify({"success": False, "error": f"scenario must be one of {sorted(aftermath.SCENARIOS)}"}), 400
+    strategies = data.get("strategies") or ["silence", "early"]
+    if not isinstance(strategies, list) or not strategies or any(x not in aftermath.STRATEGIES for x in strategies):
+        return jsonify({"success": False, "error": f"strategies must be a list from {list(aftermath.STRATEGIES)}"}), 400
+    strategies = [x for x in aftermath.STRATEGIES if x in strategies]
+    lang = data.get("lang") if data.get("lang") in ("en", "es") else "en"
+    use_llm = bool(data.get("use_llm", False))
+    if use_llm and not data.get("approve_cost"):
+        return jsonify({"success": False, "needs_approval": True,
+                        "error": "AI-driven agents cost money; resend with approve_cost: true",
+                        "estimate": aftermath.estimate(n_agents, rounds, len(strategies))}), 402
+    try:
+        st = aftermath.start(manager._get_simulation_dir(simulation_id), simulation_id, scenario=scenario,
+                             strategies=strategies, n_agents=n_agents, rounds=rounds, seed=seed, lang=lang,
+                             use_llm=use_llm)
+    except FileNotFoundError:
+        return jsonify({"success": False, "error": "Prepare the simulation first"}), 400
+    except RuntimeError as e:
+        return jsonify({"success": False, "error": str(e)}), 409
+    return jsonify({"success": True, "data": st})
+
+
+@simulation_bp.route('/<simulation_id>/cyber/aftermath/status', methods=['GET'])
+def cyber_aftermath_status(simulation_id):
+    manager, state, err = _cyber_sim(simulation_id)
+    if err:
+        return err
+    from ..cyber import aftermath
+    st = runner.load_json(os.path.join(manager._get_simulation_dir(simulation_id), "cyber_aftermath_state.json"))
+    if not st:
+        return jsonify({"success": True, "data": {"status": "idle"}})
+    if st.get("status") == "running" and not aftermath.is_running(simulation_id):
+        st["status"] = "interrupted"   # the backend was restarted during the run
+    return jsonify({"success": True, "data": st})
+
+
+@simulation_bp.route('/<simulation_id>/cyber/aftermath', methods=['GET'])
+def cyber_aftermath_get(simulation_id):
+    manager, state, err = _cyber_sim(simulation_id)
+    if err:
+        return err
+    d = runner.load_json(os.path.join(manager._get_simulation_dir(simulation_id), "cyber_aftermath.json"))
+    if not d:
+        return jsonify({"success": False, "error": "No breach aftermath yet: POST to this address to run one"}), 404
+    return jsonify({"success": True, "data": d})
 
 
 # ---------------------------------------------------------------- mode B: code security review
@@ -336,7 +418,8 @@ def cyber_list():
                     "created_at": s.created_at,
                     "has": {k: os.path.exists(os.path.join(d, f)) for k, f in (
                         ("batch", "cyber_results.json"), ("report", "cyber_report.json"),
-                        ("drill", "cyber_drill.json"), ("phishing", "cyber_phishing.json"))}})
+                        ("drill", "cyber_drill.json"), ("phishing", "cyber_phishing.json"),
+                        ("aftermath", "cyber_aftermath.json"))}})
     out.sort(key=lambda x: x["created_at"] or "", reverse=True)
     return jsonify({"success": True, "data": out})
 
@@ -365,7 +448,8 @@ def cyber_overview(simulation_id):
               for team in ("red", "blue", "staff") for a in roster.get(team, [])]
     files = {k: os.path.exists(os.path.join(d, f)) for k, f in (
         ("batch", "cyber_results.json"), ("report", "cyber_report.json"),
-        ("drill", "cyber_drill.json"), ("phishing", "cyber_phishing.json"))}
+        ("drill", "cyber_drill.json"), ("phishing", "cyber_phishing.json"),
+                        ("aftermath", "cyber_aftermath.json"))}
     return jsonify({"success": True, "data": {
         "simulation_id": simulation_id, "name": p.name if p else "", "question": config.get("scenario") or
         (p.simulation_requirement if p else ""), "seed": config.get("seed"), "summary": config.get("summary"),

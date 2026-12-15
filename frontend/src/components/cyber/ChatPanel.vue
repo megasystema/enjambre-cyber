@@ -1,7 +1,7 @@
 <template>
   <div>
-    <h2 style="margin-top:0">{{ t('chatTitle') }}</h2>
-    <p class="muted" style="margin-bottom:10px">{{ t('chatHint') }}</p>
+    <h2 style="margin-top:0">{{ title || t('chatTitle') }}</h2>
+    <p class="muted" style="margin-bottom:10px">{{ hint || t('chatHint') }}</p>
     <label class="cy-field" style="max-width:420px">{{ t('chatWho') }}
       <select v-model="who" @change="msgs = []">
         <option value="analyst">{{ t('analyst') }}</option>
@@ -27,7 +27,7 @@ import { nextTick, ref } from 'vue'
 import { t, lang } from '../../i18n'
 import { cyberApi } from '../../api/cyber'
 
-const props = defineProps({ simulationId: String, agents: Array })
+const props = defineProps({ simulationId: String, agents: Array, strategy: String, title: String, hint: String })
 const who = ref('analyst')
 const msgs = ref([])
 const text = ref('')
@@ -45,7 +45,7 @@ async function send() {
   busy.value = true
   try {
     const message = lang.value === 'es' ? q + '\n\n(Responde en español.)' : q
-    const r = await cyberApi.chat(props.simulationId, { agent_id: who.value, message, history })
+    const r = await cyberApi.chat(props.simulationId, { agent_id: who.value, message, history, strategy: props.strategy })
     msgs.value.push({ role: 'assistant', content: r.data.answer })
   } catch (e) { error.value = e.message } finally {
     busy.value = false

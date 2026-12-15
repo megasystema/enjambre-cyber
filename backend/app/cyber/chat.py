@@ -56,7 +56,36 @@ def _run_lines(run: Dict[str, Any], agent_id: str, limit: int = 40) -> List[str]
     return lines[:limit]
 
 
-def build_context(sim_dir: str, agent_id: str, seed: Optional[int] = None) -> Dict[str, Any]:
+def _aftermath_context(sim_dir: str, agent_id: str, strategy: Optional[str]) -> Dict[str, Any]:
+    """An account from the breach aftermath (mode E), interviewed about what it posted and why."""
+    d = _load(os.path.join(sim_dir, "cyber_aftermath.json"))
+    if not d:
+        raise ValueError("Run the breach aftermath first")
+    me = next((a for a in d["cast"] if a["id"] == agent_id), None)
+    if not me:
+        raise ValueError(f"No agent {agent_id}")
+    strategy = strategy if strategy in d["results"] else d["ranking"][0]
+    r = d["results"][strategy]
+    mine = [f'{p["hour_label"]} {p["action"]}: {p["text"]}' for p in r["posts_list"] if p["author"] == agent_id]
+    company = [f'{p["hour_label"]}: {p["text"]}' for p in r["posts_list"] if p["kind"] == "company"]
+    facts = {"you": {k: me.get(k) for k in ("handle", "kind", "name", "role", "segment", "affected")},
+             "the_company": d["incident"]["org"], "what_people_were_told_online": company or "the company said nothing",
+             "your_posts": mine or "you only read, liked or shared posts",
+             "your_trust_in_the_company_0_to_10": {"before": me.get("trust"),
+                                                   "after": next((p["trust"] for p in reversed(r["posts_list"])
+                                                                  if p["author"] == agent_id and p["trust"] is not None),
+                                                                 None)},
+             "the_companys_answer_in_this_run": r["title"]["en"]}
+    if me["kind"] in ("staff", "company"):
+        facts["what_really_happened"] = d["incident"]["facts"]["en"]
+    return {"role": (f'You are @{me["handle"]} ({me["kind"]}, a fictional account) from a simulated social network '
+                     "after a cyber incident, interviewed after the exercise. Speak in the first person, in character: "
+                     "why you posted what you did, what would have changed your mind, what the company should have "
+                     "said. Use only the facts."), "facts": facts}
+
+
+def build_context(sim_dir: str, agent_id: str, seed: Optional[int] = None, strategy: Optional[str] = None
+                  ) -> Dict[str, Any]:
     roster = _load(os.path.join(sim_dir, "cyber_agents.json"))
     if not roster:
         raise ValueError("Prepare the simulation first")
@@ -64,10 +93,14 @@ def build_context(sim_dir: str, agent_id: str, seed: Optional[int] = None) -> Di
     report = _load(os.path.join(sim_dir, "cyber_report.json"))
     drill = _load(os.path.join(sim_dir, "cyber_drill.json"))
     phish = _load(os.path.join(sim_dir, "cyber_phishing.json"))
+    after = _load(os.path.join(sim_dir, "cyber_aftermath.json"))
     if agent_id == "analyst":
-        if not (results or report or drill or phish):
+        if not (results or report or drill or phish or after):
             raise ValueError("Run a batch, generate the report, run a drill or a phishing analysis first")
         facts = {}
+        if after:
+            from .aftermath import facts_for_llm
+            facts["breach_aftermath_social_network"] = facts_for_llm(after)
         if phish:
             facts["phishing_awareness"] = {
                 "roles_most_risky_first": [{k: r[k] for k in ("name", "headcount", "training", "risk", "share",
@@ -129,6 +162,8 @@ def build_context(sim_dir: str, agent_id: str, seed: Optional[int] = None) -> Di
         return {"role": ("You are the analyst who ran this simulation. Answer the user's questions about the "
                          "results in plain language, citing the numbers."), "facts": facts}
 
+    if agent_id.startswith("e-"):
+        return _aftermath_context(sim_dir, agent_id, strategy)
     agent = _agent(roster, agent_id)
     if not agent:
         raise ValueError(f"No agent {agent_id}")
@@ -155,8 +190,8 @@ def build_context(sim_dir: str, agent_id: str, seed: Optional[int] = None) -> Di
 
 
 def chat(sim_dir: str, agent_id: str, message: str, history: Optional[List[Dict[str, str]]], llm,
-         seed: Optional[int] = None) -> Dict[str, Any]:
-    ctx = build_context(sim_dir, agent_id, seed)
+         seed: Optional[int] = None, strategy: Optional[str] = None) -> Dict[str, Any]:
+    ctx = build_context(sim_dir, agent_id, seed, strategy)
     messages = [{"role": "system", "content": SAFETY + "\n\n" + ctx["role"] + "\n\nFacts (JSON):\n" +
                  json.dumps(ctx["facts"], ensure_ascii=False)}]
     for h in (history or [])[-10:]:
